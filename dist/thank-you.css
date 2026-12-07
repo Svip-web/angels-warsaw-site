@@ -1,0 +1,21 @@
+:root { color-scheme: dark; font-family: Inter, "Helvetica Neue", Arial, sans-serif; color: #ece7db; background: #000; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; min-height: 100svh; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 30%, rgba(210,62,132,.09), transparent 62%), #000; }
+a { color: inherit; }
+.confirmation-header { padding: 20px 24px; text-align: center; }
+.confirmation-header a { display: inline-block; }
+.confirmation-header img { display: block; width: 128px; height: auto; }
+.confirmation-main { width: min(100%, 700px); margin: auto; padding: 40px 24px 64px; text-align: center; }
+.confirmation-mark { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 28px; color: #d23e84; border: 1px solid rgba(210,62,132,.45); border-radius: 50%; }
+.confirmation-mark svg { width: 44px; height: 44px; }
+.confirmation-label { margin: 0 0 14px; color: #a6a197; font-size: .875rem; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 0 0 20px; font: 400 clamp(3.25rem, 10vw, 5.75rem)/1.05 "Cormorant Garamond", Georgia, serif; overflow-wrap: anywhere; }
+.confirmation-message { max-width: 480px; margin: 0 auto; font-size: 1rem; line-height: 1.7; color: #b9b4aa; }
+.confirmation-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px 32px; margin-top: 36px; }
+.confirmation-button { display: inline-flex; justify-content: center; align-items: center; min-height: 58px; max-width: 100%; padding: 14px 36px; border: 1px solid #a6a197; border-radius: 50%; font-size: .875rem; line-height: 1.4; text-decoration: none; transition: background-color .2s, border-color .2s; }
+.confirmation-button:hover { background: #d23e84; border-color: #d23e84; }
+.confirmation-menu { font-size: .875rem; text-underline-offset: 7px; }
+a:focus-visible, button:focus-visible { outline: 2px solid #d23e84; outline-offset: 6px; }
+.confirmation-footer { padding: 24px; color: #a6a197; text-align: center; font-size: .875rem; line-height: 1.6; }
+.confirmation-footer .angels-cookie-settings { display: block; margin: 12px auto 0; }
+@media (max-width: 380px) { .confirmation-actions { flex-direction: column; } .confirmation-main { padding-inline: 20px; } }

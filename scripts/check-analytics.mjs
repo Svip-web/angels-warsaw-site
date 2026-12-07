@@ -5,6 +5,7 @@ import vm from "node:vm";
 const root = new URL("../", import.meta.url);
 const source = readFileSync(new URL("dist/analytics.js", root), "utf8");
 const bookingSource = readFileSync(new URL("dist/booking.js", root), "utf8");
+const confirmationSource = readFileSync(new URL("dist/booking-confirmation.js", root), "utf8");
 const pixelSource = readFileSync(new URL("dist/index.html", root), "utf8")
   .match(/<script id="angels-meta-pixel-code">([\s\S]*?)<\/script>/)?.[1];
 assert.ok(pixelSource, "The Pixel bootstrap must be present in the HTML source");
@@ -20,10 +21,13 @@ class Element {
   append(node) { (this.children ||= []).push(node); }
 }
 
-function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en", startAnalytics = true, existingFbq = false, sdkReady = false, sdkRequested = false } = {}) {
+function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en", startAnalytics = true, existingFbq = false, sdkReady = false, sdkRequested = false, session = new Map(), storageBlocked = false } = {}) {
   const location = new URL(url);
   let reloads = 0;
   location.reload = () => reloads++;
+  const redirects = [], replacements = [];
+  location.assign = (url) => redirects.push(url);
+  location.replace = (url) => replacements.push(url);
   const storage = new Map(saved ? [["angels-consent-v1", JSON.stringify(saved)]] : []);
   const head = new Element(), body = new Element(), footer = new Element(), form = new Element(), opener = new Element();
   const globalEvents = new Element();
@@ -38,6 +42,11 @@ function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en"
   const context = vm.createContext({
     document, location, URL, Date, Set, Object,
     localStorage: { getItem: (key) => storage.get(key) || null, setItem: (key, value) => storage.set(key, value) },
+    sessionStorage: {
+      getItem: (key) => { if (storageBlocked) throw new Error("Storage unavailable"); return session.get(key) || null; },
+      setItem: (key, value) => { if (storageBlocked) throw new Error("Storage unavailable"); session.set(key, value); },
+      removeItem: (key) => session.delete(key),
+    },
   });
   context.window = context;
   context.ANGELS_I18N = { lang: "en" };
@@ -55,14 +64,15 @@ function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en"
     context.existingFbq = context.fbq;
   }
   if (sdkRequested) head.append({ src: "https://connect.facebook.net/pl_PL/fbevents.js" });
+  vm.runInContext(confirmationSource, context);
   vm.runInContext(pixelSource, context);
   if (startAnalytics) vm.runInContext(source, context);
   const panel = body.children?.[0];
   const choose = (action) => panel.dispatch("click", { target: { closest: () => ({ dataset: { consentAction: action } }) } });
-  const googleEvents = () => Array.from(context.dataLayer).filter((item) => item.event?.startsWith("angels_"));
+  const googleEvents = () => Array.from(context.dataLayer || []).filter((item) => item.event?.startsWith("angels_"));
   const metaEvents = () => Array.from(context.fbq?.queue || []).filter((item) => ["track", "trackCustom"].includes(item[0]));
   const start = () => form.dispatch("focusin", { target: { matches: () => true } });
-  return { context, document, panel, head, form, opener, globalEvents, choose, googleEvents, metaEvents, start, storage, get reloads() { return reloads; } };
+  return { context, document, panel, head, form, opener, globalEvents, choose, googleEvents, metaEvents, start, storage, session, redirects, replacements, get reloads() { return reloads; } };
 }
 
 const choice = (analytics, marketing) => ({ version: 1, analytics, marketing, savedAt: Date.now() });
@@ -79,7 +89,7 @@ check(() => {
   vm.runInContext(source, e.context);
   vm.runInContext(pixelSource, e.context);
   e.context.ANGELS_ANALYTICS.bookingSuccess();
-  assert.deepEqual(e.metaEvents().map((call) => call[1]), ["PageView", "Lead"]);
+  assert.deepEqual(e.metaEvents().map((call) => call[1]), ["PageView"], "Legacy form callback must no longer emit Lead");
   assert.equal(e.head.children.filter((node) => node.id === "angels-meta-pixel").length, 1);
   assert.equal(Array.from(e.context.fbq.queue).filter((call) => call[0] === "init").length, 1);
 });
@@ -100,7 +110,7 @@ check(() => {
   assert.equal(e.context.dataLayer[0][0], "consent");
   for (const key of ["analytics_storage", "ad_storage", "ad_user_data", "ad_personalization"]) assert.equal(e.context.dataLayer[0][2][key], "denied");
   e.choose("reject"); e.start(); e.context.ANGELS_ANALYTICS.bookingSuccess();
-  assert.equal(e.googleEvents().length, 4); assert.equal(e.metaEvents().length, 4);
+  assert.equal(e.googleEvents().length, 3); assert.equal(e.metaEvents().length, 3);
 });
 
 check(() => {
@@ -125,8 +135,8 @@ for (const analytics of [false, true]) for (const marketing of [false, true]) ch
   e.context.ANGELS_ANALYTICS.bookingSuccess();
   const g = e.googleEvents().map((event) => event.event);
   const m = e.metaEvents().map((event) => event[1]);
-  assert.deepEqual(g, ["angels_page_view", "angels_view_menu", "angels_booking_click", "angels_form_start", "angels_generate_lead"]);
-  assert.deepEqual(m, ["PageView", "ViewMenu", "BookingClick", "FormStart", "Lead"]);
+  assert.deepEqual(g, ["angels_page_view", "angels_view_menu", "angels_booking_click", "angels_form_start"]);
+  assert.deepEqual(m, ["PageView", "ViewMenu", "BookingClick", "FormStart"]);
   const payload = JSON.stringify(e.googleEvents()) + JSON.stringify(e.metaEvents().map((event) => event[2]));
   assert.ok(!payload.includes("private@example.com"));
   for (const command of e.context.fbq?.queue || []) assert.notEqual(command[0], "userData");
@@ -136,8 +146,8 @@ check(() => {
   const e = environment();
   e.context.ANGELS_ANALYTICS.bookingSuccess();
   e.choose("accept"); e.choose("accept");
-  assert.deepEqual(e.googleEvents().map((x) => x.event), ["angels_page_view", "angels_view_menu", "angels_generate_lead"]);
-  assert.deepEqual(e.metaEvents().map((x) => x[1]), ["PageView", "ViewMenu", "Lead"]);
+  assert.deepEqual(e.googleEvents().map((x) => x.event), ["angels_page_view", "angels_view_menu"]);
+  assert.deepEqual(e.metaEvents().map((x) => x[1]), ["PageView", "ViewMenu"]);
   assert.equal(Array.from(e.context.fbq.queue).filter((call) => call[0] === "init").length, 1);
   assert.equal(e.head.children.filter((node) => node.id === "angels-meta-pixel").length, 1);
 });
@@ -177,7 +187,7 @@ check(() => {
   e.choose("reject");
   assert.equal(e.reloads, 1);
   e.start(); e.context.ANGELS_ANALYTICS.bookingSuccess();
-  assert.equal(e.googleEvents().length, 4); assert.equal(e.metaEvents().length, 4);
+  assert.equal(e.googleEvents().length, 3); assert.equal(e.metaEvents().length, 3);
   const saved = JSON.parse(e.storage.get("angels-consent-v1"));
   assert.equal(saved.analytics, false); assert.equal(saved.marketing, false);
   assert.ok(!Array.from(e.context.fbq.queue).some((call) => call[0] === "consent" && call[1] === "revoke"));
@@ -234,15 +244,17 @@ check(() => {
 });
 
 check(() => {
-  assert.ok(bookingSource.indexOf('if (!response.ok || result.ok !== true)') < bookingSource.indexOf('ANGELS_ANALYTICS?.bookingSuccess()'));
+  assert.ok(bookingSource.indexOf('if (!response.ok || result.ok !== true)') < bookingSource.indexOf('ANGELS_BOOKING_CONFIRMATION?.redirect(bookingLanguage())'));
+  assert.ok(!bookingSource.includes('bookingSuccess()'), "The form must not send a second Lead");
   assert.ok(bookingSource.includes('if (bookingSubmit.disabled) return;'));
   assert.ok(bookingSource.includes('if (!String(payload.website || "").trim())'));
-  for (const page of ["index.html", "menu.html"]) {
+  for (const page of ["index.html", "menu.html", "thank-you.html"]) {
     const html = readFileSync(new URL(`dist/${page}`, root), "utf8");
     assert.equal([...html.matchAll(/src="analytics\.js(?:\?[^\"]*)?"/g)].length, 1);
     assert.equal([...html.matchAll(/href="consent\.css(?:\?[^\"]*)?"/g)].length, 1);
-    assert.ok(html.indexOf('src="i18n.js') < html.indexOf('src="analytics.js'), "Language must be initialized before tracking");
-    assert.ok(html.indexOf('src="analytics.js') < html.indexOf('src="booking.js'), "Analytics must be available to the booking handler");
+    assert.ok(html.indexOf(page === "thank-you.html" ? 'src="thank-you.js' : 'src="i18n.js') < html.indexOf('src="analytics.js'), "Language must be initialized before tracking");
+    assert.ok(html.indexOf('src="booking-confirmation.js') < html.indexOf('src="analytics.js'), "Receipt must be available before tracking");
+    if (page !== "thank-you.html") assert.ok(html.indexOf('src="analytics.js') < html.indexOf('src="booking.js'), "Analytics must be available to the booking handler");
     assert.ok(!html.includes("facebook.com/tr?"));
     const inline = html.match(/<script id="angels-meta-pixel-code">([\s\S]*?)<\/script>/)?.[1];
     assert.equal(inline, pixelSource, "Both pages must use the same inline Pixel bootstrap");
@@ -253,6 +265,39 @@ check(() => {
     assert.ok(html.indexOf('id="angels-meta-pixel-code"') < html.indexOf("</head>"));
   }
   assert.ok(!source.includes('fbq("init"'), "Do not duplicate the inline init in analytics.js");
+});
+
+check(() => {
+  const formPage = environment({ url: "https://angelskaraoke.pl/menu.html?lang=uk#booking" });
+  assert.equal(formPage.context.ANGELS_BOOKING_CONFIRMATION.redirect("uk"), true);
+  assert.deepEqual(formPage.redirects, ["https://angelskaraoke.pl/thank-you.html?lang=uk"]);
+  assert.equal(formPage.metaEvents().filter(call => call[1] === "Lead").length, 0);
+  const e = environment({ url: formPage.redirects[0], session: formPage.session });
+  assert.deepEqual(e.metaEvents().map(call => call[1]), ["PageView", "Lead"]);
+  assert.deepEqual(e.googleEvents().map(call => call.event), ["angels_page_view", "angels_generate_lead"]);
+  assert.equal(e.metaEvents()[1][2].page_type, "thank_you");
+  assert.equal(e.googleEvents()[1].form_location, "menu");
+  assert.equal(e.metaEvents()[1][3].eventID, e.context.ANGELS_BOOKING_CONFIRMATION.receipt.id);
+  e.choose("accept"); e.choose("reject");
+  assert.equal(e.metaEvents().filter(call => call[1] === "Lead").length, 1);
+  const refreshed = environment({ url: formPage.redirects[0], session: e.session });
+  assert.equal(refreshed.metaEvents().length, 0);
+  assert.equal(refreshed.googleEvents().length, 0);
+  assert.deepEqual(refreshed.replacements, ["https://angelskaraoke.pl/index.html?lang=uk"]);
+});
+
+for (const createdAt of [Date.now() - 11 * 60 * 1000, Date.now() + 60_000]) check(() => {
+  const session = new Map([["angels-booking-confirmation-v1", JSON.stringify({ id: "confirmation_expired", source: "home", createdAt })]]);
+  const e = environment({ url: "https://angelskaraoke.pl/thank-you.html?lang=pl", session });
+  assert.equal(e.metaEvents().length, 0); assert.equal(e.googleEvents().length, 0);
+  assert.equal(e.replacements.length, 1);
+});
+
+check(() => {
+  const e = environment({ storageBlocked: true });
+  assert.equal(e.context.ANGELS_BOOKING_CONFIRMATION.redirect("en"), false, "Blocked storage must not throw or report a fake conversion");
+  assert.equal(e.redirects.length, 0);
+  assert.equal(e.metaEvents().some(call => call[1] === "Lead"), false);
 });
 
 console.log(`Analytics check passed: ${checks} consent, event, privacy and integration scenarios. No network or real bookings.`);
