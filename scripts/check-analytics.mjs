@@ -20,7 +20,7 @@ class Element {
   append(node) { (this.children ||= []).push(node); }
 }
 
-function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en", startAnalytics = true } = {}) {
+function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en", startAnalytics = true, existingFbq = false, sdkReady = false, sdkRequested = false } = {}) {
   const location = new URL(url);
   let reloads = 0;
   location.reload = () => reloads++;
@@ -31,7 +31,7 @@ function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en"
     readyState: "complete", head, body, referrer: "https://example.com/?email=private@example.com",
     cookie: "", documentElement: { lang: "en" }, activeElement: new Element(),
     createElement: () => new Element(), getElementById: (id) => head.children?.find((n) => n.id === id),
-    getElementsByTagName: () => [{ parentNode: { insertBefore: (node) => head.append(node) } }],
+    getElementsByTagName: () => [...(head.children || []), { parentNode: { insertBefore: (node) => head.append(node) } }],
     querySelector: (selector) => selector === ".booking-form" ? form : footer,
     querySelectorAll: () => [opener],
   };
@@ -42,6 +42,19 @@ function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en"
   context.window = context;
   context.ANGELS_I18N = { lang: "en" };
   context.addEventListener = globalEvents.addEventListener.bind(globalEvents);
+  if (existingFbq) {
+    // Reproduce an early helper wrapper around an otherwise unloaded queue.
+    const queue = [];
+    context.fbq = function () { queue.push(arguments); };
+    context.fbq.queue = queue;
+    context.fbq.loaded = true;
+    context.fbq.version = "2.0";
+    context.fbq.__phpro_patched = true;
+    if (sdkReady) context.fbq.callMethod = function () {};
+    context._fbq = context.fbq;
+    context.existingFbq = context.fbq;
+  }
+  if (sdkRequested) head.append({ src: "https://connect.facebook.net/pl_PL/fbevents.js" });
   vm.runInContext(pixelSource, context);
   if (startAnalytics) vm.runInContext(source, context);
   const panel = body.children?.[0];
@@ -55,6 +68,28 @@ function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en"
 const choice = (analytics, marketing) => ({ version: 1, analytics, marketing, savedAt: Date.now() });
 let checks = 0;
 function check(fn) { fn(); checks++; }
+
+check(() => {
+  const e = environment({ existingFbq: true, startAnalytics: false, url: "https://angelskaraoke.pl/?lang=uk#booking" });
+  assert.equal(e.context.fbq, e.context.existingFbq, "Keep the existing helper wrapper and queue intact");
+  assert.equal(e.context._fbq, e.context.fbq);
+  assert.equal(e.head.children.filter((node) => node.src === "https://connect.facebook.net/en_US/fbevents.js").length, 1,
+    "An existing fbq queue without callMethod must not prevent the SDK request");
+  assert.deepEqual(e.metaEvents().map((call) => call[1]), ["PageView"]);
+  vm.runInContext(source, e.context);
+  vm.runInContext(pixelSource, e.context);
+  e.context.ANGELS_ANALYTICS.bookingSuccess();
+  assert.deepEqual(e.metaEvents().map((call) => call[1]), ["PageView", "Lead"]);
+  assert.equal(e.head.children.filter((node) => node.id === "angels-meta-pixel").length, 1);
+  assert.equal(Array.from(e.context.fbq.queue).filter((call) => call[0] === "init").length, 1);
+});
+
+for (const options of [{ sdkReady: true }, { sdkRequested: true }]) check(() => {
+  const e = environment({ existingFbq: true, startAnalytics: false, ...options });
+  assert.equal(e.head.children?.filter((node) => node.id === "angels-meta-pixel").length || 0, 0,
+    "Do not request a second SDK if it is already running or loading");
+  assert.equal(e.context.fbq, e.context.existingFbq);
+});
 
 check(() => {
   const e = environment();
