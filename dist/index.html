@@ -5,35 +5,35 @@
     <!-- Meta Pixel Code: 1583813716406623. Initialized on page load. -->
     <script id="angels-meta-pixel-code">
       (() => {
-        if (window.ANGELS_META_PIXEL) return;
-        const pixelId = "1583813716406623";
-        let initialized = false;
-        window.ANGELS_META_PIXEL = Object.freeze({
-          id: pixelId,
-          load() {
-            if (initialized) { window.fbq("consent", "grant"); return true; }
-            if (!window.fbq) {
-              const fbq = function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
-              fbq.push = fbq; fbq.loaded = true; fbq.version = "2.0"; fbq.queue = [];
-              window.fbq = fbq;
-              window._fbq = fbq;
-            }
-            // Meta is enabled on page load by the site owner's configuration.
-            window.fbq("consent", "grant");
-            window.fbq("set", "autoConfig", false, pixelId);
-            // Only the validated booking success may create a Lead, never an EST click rule.
-            window.fbq("optOut", pixelId, "ESTRuleEngine");
-            window.fbq("init", pixelId);
-            initialized = true;
-            if (!document.getElementById("angels-meta-pixel")) {
-              const script = document.createElement("script");
-              script.id = "angels-meta-pixel";
-              script.async = true;
-              script.src = "https://connect.facebook.net/en_US/fbevents.js";
-              document.head.append(script);
-            }
-            return true;
-          },
+        const url = new URL(location.href);
+        if ([...url.searchParams].some(([key, value]) =>
+          /^(?:e[-_]?mail|phone|tel|mobile|name|first[-_]?name|last[-_]?name|full[-_]?name|address|comment|note|message)$/i.test(key) ||
+          /[^\s@]+@[^\s@]+\.[^\s@]+/.test(value)
+        ) || (url.hash && !/^#[a-z][a-z0-9-]*$/i.test(url.hash))) return;
+        if (document.getElementById("angels-meta-pixel")) return;
+
+        !function(f,b,e,v,n,t,s) {
+          if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;t.id="angels-meta-pixel";
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s);
+        }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+
+        // Explicit events only: a submit-button click must never become a Lead.
+        fbq("set", "autoConfig", false, "1583813716406623");
+        fbq("optOut", "1583813716406623", "ESTRuleEngine");
+        fbq("init", "1583813716406623");
+        let language = url.searchParams.get("lang");
+        if (language === "ua") language = "uk";
+        try {
+          if (!["ru", "pl", "en", "uk"].includes(language)) language = localStorage.getItem("angels-language");
+        } catch {}
+        fbq("track", "PageView", {
+          page_type: /(?:^|\/)menu\.html$/.test(url.pathname) ? "menu" : "home",
+          language: ["ru", "pl", "en", "uk"].includes(language) ? language : "ru",
+          form_id: "booking",
         });
       })();
     </script>
@@ -86,7 +86,7 @@
     </script>
     <link rel="stylesheet" href="styles.css?v=85b61c457b59" />
     <script defer src="i18n.js?v=45552a195980"></script>
-    <script defer src="analytics.js?v=af100d43635b"></script>
+    <script defer src="analytics.js?v=f4e376eb1b9c"></script>
     <script defer src="app.js?v=e4a4d1cb557f"></script>
     <script defer src="booking.js?v=1e8be9a8a37d"></script>
     <script type="application/ld+json">

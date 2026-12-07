@@ -105,8 +105,9 @@ Beef Tartare (120 zł), Mixed Olives (40 zł), Salted Pistachios (30 zł)
 успеха идет из booking.js после успешного ответа API.
 Код подключения Meta Pixel и ID 1583813716406623 находятся непосредственно
 в `<head>` обеих HTML-страниц, в `script#angels-meta-pixel-code`.
-`analytics.js` вызывает этот общий по контракту загрузчик при открытии страницы
-и отправляет события; вторую инициализацию Pixel в JS/GTM не добавляй.
+Стандартный загрузчик Meta выполняет init и единственный PageView сразу в head,
+без ожидания analytics.js. Старый ANGELS_META_PIXEL.load удален.
+`analytics.js` отправляет остальные события; не дублируй init/PageView в JS/GTM.
 Сайт подключает GTM сразу при открытии страницы с исходным consent = denied
 (Advanced Consent Mode v2). Пять событий отправляются в Data Layer сразу
 при возникновении; согласие не блокирует эти сигналы. Необязательные cookies

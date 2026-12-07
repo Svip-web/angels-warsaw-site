@@ -20,7 +20,7 @@ class Element {
   append(node) { (this.children ||= []).push(node); }
 }
 
-function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en" } = {}) {
+function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en", startAnalytics = true } = {}) {
   const location = new URL(url);
   let reloads = 0;
   location.reload = () => reloads++;
@@ -31,6 +31,7 @@ function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en"
     readyState: "complete", head, body, referrer: "https://example.com/?email=private@example.com",
     cookie: "", documentElement: { lang: "en" }, activeElement: new Element(),
     createElement: () => new Element(), getElementById: (id) => head.children?.find((n) => n.id === id),
+    getElementsByTagName: () => [{ parentNode: { insertBefore: (node) => head.append(node) } }],
     querySelector: (selector) => selector === ".booking-form" ? form : footer,
     querySelectorAll: () => [opener],
   };
@@ -42,8 +43,8 @@ function environment({ saved, url = "https://angelskaraoke.pl/menu.html?lang=en"
   context.ANGELS_I18N = { lang: "en" };
   context.addEventListener = globalEvents.addEventListener.bind(globalEvents);
   vm.runInContext(pixelSource, context);
-  vm.runInContext(source, context);
-  const panel = body.children[0];
+  if (startAnalytics) vm.runInContext(source, context);
+  const panel = body.children?.[0];
   const choose = (action) => panel.dispatch("click", { target: { closest: () => ({ dataset: { consentAction: action } }) } });
   const googleEvents = () => Array.from(context.dataLayer).filter((item) => item.event?.startsWith("angels_"));
   const metaEvents = () => Array.from(context.fbq?.queue || []).filter((item) => ["track", "trackCustom"].includes(item[0]));
@@ -58,13 +59,27 @@ function check(fn) { fn(); checks++; }
 check(() => {
   const e = environment();
   assert.equal(e.head.children?.length || 0, 2);
-  assert.equal(e.head.children[0].id, "angels-gtm");
+  assert.equal(e.head.children[0].id, "angels-meta-pixel");
   assert.equal(e.googleEvents().length, 2);
   assert.equal(e.metaEvents().length, 2);
   assert.equal(e.context.dataLayer[0][0], "consent");
   for (const key of ["analytics_storage", "ad_storage", "ad_user_data", "ad_personalization"]) assert.equal(e.context.dataLayer[0][2][key], "denied");
   e.choose("reject"); e.start(); e.context.ANGELS_ANALYTICS.bookingSuccess();
   assert.equal(e.googleEvents().length, 4); assert.equal(e.metaEvents().length, 4);
+});
+
+check(() => {
+  const e = environment({ startAnalytics: false, url: "https://angelskaraoke.pl/?lang=uk#booking" });
+  assert.equal(e.head.children.length, 1, "Meta must load directly from head before analytics.js");
+  assert.equal(e.head.children[0].src, "https://connect.facebook.net/en_US/fbevents.js");
+  assert.deepEqual(e.metaEvents().map((call) => call[1]), ["PageView"]);
+  assert.equal(e.metaEvents()[0][2].language, "uk");
+  assert.equal(e.metaEvents()[0][2].page_type, "home");
+  vm.runInContext(source, e.context);
+  vm.runInContext(pixelSource, e.context);
+  assert.deepEqual(e.metaEvents().map((call) => call[1]), ["PageView"], "Controller and duplicate bootstrap must not add a second PageView");
+  assert.equal(e.head.children.filter((n) => n.id === "angels-meta-pixel").length, 1);
+  assert.equal(Array.from(e.context.fbq.queue).filter((call) => call[0] === "init").length, 1);
 });
 
 for (const analytics of [false, true]) for (const marketing of [false, true]) check(() => {
@@ -114,13 +129,11 @@ check(() => {
   const e = environment({ saved: choice(false, true) });
   const calls = Array.from(e.context.fbq.queue);
   const initIndex = calls.findIndex((call) => call[0] === "init");
-  const grantIndex = calls.findIndex((call) => call[0] === "consent" && call[1] === "grant");
   const estOptOutIndex = calls.findIndex((call) => call[0] === "optOut" && call[1] === "1583813716406623" && call[2] === "ESTRuleEngine");
-  assert.ok(grantIndex >= 0 && grantIndex < initIndex, "Marketing grant must precede init in the real Pixel queue");
   assert.ok(estOptOutIndex >= 0 && estOptOutIndex < initIndex, "Disable Meta's automatic click-rule engine before init");
   assert.ok(!calls.slice(0, initIndex).some((call) => call[0] === "consent" && call[1] === "revoke"), "Do not suspend init behind a revoked consent command");
   e.choose("reject");
-  assert.equal(e.context.fbq.queue.at(-1)[1], "grant", "Google controls must not disable Meta");
+  assert.equal(e.context.fbq.queue.length, calls.length, "Google controls must not change Meta's queue or resend PageView");
   assert.equal(e.reloads, 0);
 });
 
@@ -200,6 +213,8 @@ check(() => {
     assert.equal(inline, pixelSource, "Both pages must use the same inline Pixel bootstrap");
     assert.ok(inline.includes('"1583813716406623"'));
     assert.equal([...inline.matchAll(/fbq\("init"/g)].length, 1, "Initialize the Pixel in one place only");
+    assert.ok(!inline.includes("ANGELS_META_PIXEL"), "Do not restore the deferred custom Pixel loader");
+    assert.equal([...inline.matchAll(/fbq\("track", "PageView"/g)].length, 1, "Send the one PageView directly in the head bootstrap");
     assert.ok(html.indexOf('id="angels-meta-pixel-code"') < html.indexOf("</head>"));
   }
   assert.ok(!source.includes('fbq("init"'), "Do not duplicate the inline init in analytics.js");
