@@ -13,10 +13,20 @@
         if (document.getElementById("angels-meta-pixel")) return;
 
         !function(f,b,e,v,n,t,s) {
-          if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;t.id="angels-meta-pixel";
+          // A helper can create fbq's queue before the actual Meta SDK exists.
+          // Preserve that queue, but do not mistake it for a loaded SDK.
+          n=f.fbq;
+          if(!n) {
+            n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];
+          }
+          if(typeof n.callMethod==='function')return;
+          if(Array.from(b.getElementsByTagName(e)).some(script=>
+            /^https:\/\/connect\.facebook\.net\/[^/]+\/fbevents\.js(?:[?#]|$)/.test(script.src)
+          ))return;
+          t=b.createElement(e);t.async=!0;t.id="angels-meta-pixel";
           t.src=v;s=b.getElementsByTagName(e)[0];
           s.parentNode.insertBefore(t,s);
         }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
