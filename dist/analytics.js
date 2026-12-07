@@ -9,7 +9,8 @@
   const MAX_AGE = 180 * 24 * 60 * 60 * 1000;
   const isMenu = /(?:^|\/)menu\.html$/.test(location.pathname);
   const pageType = isMenu ? "menu" : "home";
-  const sent = { google: new Set(), meta: new Set() };
+  // The standard inline Meta code owns its one PageView; GTM still receives page_view here.
+  const sent = { google: new Set(), meta: new Set(["page"]) };
   let consent = { analytics: false, marketing: false };
   let choiceSaved = false;
   let googleLoaded = false;
@@ -146,8 +147,8 @@
 
   function loadMeta() {
     if (!metaUrlIsSafe()) return;
-    // The actual Meta bootstrap and Pixel ID are visible in each page's <head>.
-    metaLoaded = window.ANGELS_META_PIXEL?.load() === true;
+    // Meta is already initialized directly in <head>, independently of this controller.
+    metaLoaded = typeof window.fbq === "function";
   }
 
   const events = {
