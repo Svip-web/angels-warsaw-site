@@ -8,7 +8,11 @@
   const STORAGE_KEY = "angels-consent-v1";
   const MAX_AGE = 180 * 24 * 60 * 60 * 1000;
   const isMenu = /(?:^|\/)menu\.html$/.test(location.pathname);
-  const pageType = isMenu ? "menu" : "home";
+  const isThankYou = /(?:^|\/)thank-you\.html$/.test(location.pathname);
+  const confirmation = isThankYou ? window.ANGELS_BOOKING_CONFIRMATION?.receipt : null;
+  // Direct/expired/refresh visits are redirected home without conversion tags.
+  if (isThankYou && !confirmation) return;
+  const pageType = isThankYou ? "thank_you" : isMenu ? "menu" : "home";
   // The standard inline Meta code owns its one PageView; GTM still receives page_view here.
   const sent = { google: new Set(), meta: new Set(["page"]) };
   let consent = { analytics: false, marketing: false };
@@ -89,8 +93,8 @@
     return {
       page_type: pageType, language: language(),
       page_location: pageLocation(), page_referrer: pageLocation(document.referrer || location.origin),
-      page_title: isMenu ? "Angel's — Menu" : "Angel's Warsaw",
-      form_id: "booking", form_location: pageType,
+      page_title: isThankYou ? "Angel's — Thank you" : isMenu ? "Angel's — Menu" : "Angel's Warsaw",
+      form_id: "booking", form_location: confirmation?.source || pageType,
     };
   }
 
@@ -157,7 +161,7 @@
     generate_lead: ["Lead", "track"],
   };
 
-  function track(name, onceKey) {
+  function track(name, onceKey, eventId) {
     if (!events[name]) return;
     const params = parameters();
     if (googleLoaded && (!onceKey || !sent.google.has(onceKey))) {
@@ -169,7 +173,9 @@
       if (onceKey) sent.meta.add(onceKey);
       const [eventName, method] = events[name];
       // Only fixed, non-personal labels. No form field values or DOM text.
-      window.fbq(method, eventName, { page_type: pageType, language: language(), form_id: "booking" });
+      const metaParams = { page_type: pageType, language: language(), form_id: "booking" };
+      if (eventId) window.fbq(method, eventName, metaParams, { eventID: eventId });
+      else window.fbq(method, eventName, metaParams);
     }
   }
 
@@ -289,6 +295,10 @@
     loadMeta();
     trackPage();
 
+    if (confirmation) {
+      try { track("generate_lead", "confirmation", confirmation.id); } catch { /* Confirmation remains visible if a tracker fails. */ }
+    }
+
     const form = document.querySelector(".booking-form");
     const started = (event) => {
       if (event.target.matches('input:not([type="hidden"]):not([name="website"]), select, textarea')) {
@@ -305,8 +315,7 @@
 
   window.ANGELS_ANALYTICS = Object.freeze({
     bookingSuccess() {
-      // Called only from booking.js after HTTP success AND result.ok === true.
-      try { track("generate_lead"); } catch { /* Tracking must never interrupt a booking. */ }
+      // Compatibility with cached booking.js: forms no longer dispatch Lead.
       formCycle++;
     },
     getConsent() { return { ...consent }; },

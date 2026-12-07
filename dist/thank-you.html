@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <title>Спасибо — Angel's</title>
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="thank-you.css?v=d7134cb449c2" />
+    <link rel="stylesheet" href="consent.css?v=0542ef76ce24" />
+    <script src="booking-confirmation.js?v=9d6d62b3ab38"></script>
+    <script id="angels-meta-pixel-code">
+      (() => {
+        const url = new URL(location.href);
+        if (/(?:^|\/)thank-you\.html$/.test(url.pathname) && !window.ANGELS_BOOKING_CONFIRMATION?.receipt) return;
+        if ([...url.searchParams].some(([key, value]) =>
+          /^(?:e[-_]?mail|phone|tel|mobile|name|first[-_]?name|last[-_]?name|full[-_]?name|address|comment|note|message)$/i.test(key) ||
+          /[^\s@]+@[^\s@]+\.[^\s@]+/.test(value)
+        ) || (url.hash && !/^#[a-z][a-z0-9-]*$/i.test(url.hash))) return;
+        if (document.getElementById("angels-meta-pixel")) return;
+
+        !function(f,b,e,v,n,t,s) {
+          // A helper can create fbq's queue before the actual Meta SDK exists.
+          // Preserve that queue, but do not mistake it for a loaded SDK.
+          n=f.fbq;
+          if(!n) {
+            n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];
+          }
+          if(typeof n.callMethod==='function')return;
+          if(Array.from(b.getElementsByTagName(e)).some(script=>
+            /^https:\/\/connect\.facebook\.net\/[^/]+\/fbevents\.js(?:[?#]|$)/.test(script.src)
+          ))return;
+          t=b.createElement(e);t.async=!0;t.id="angels-meta-pixel";
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s);
+        }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+
+        // Explicit events only: a submit-button click must never become a Lead.
+        fbq("set", "autoConfig", false, "1583813716406623");
+        fbq("optOut", "1583813716406623", "ESTRuleEngine");
+        fbq("init", "1583813716406623");
+        let language = url.searchParams.get("lang");
+        if (language === "ua") language = "uk";
+        try {
+          if (!["ru", "pl", "en", "uk"].includes(language)) language = localStorage.getItem("angels-language");
+        } catch {}
+        fbq("track", "PageView", {
+          page_type: /(?:^|\/)thank-you\.html$/.test(url.pathname) ? "thank_you" : /(?:^|\/)menu\.html$/.test(url.pathname) ? "menu" : "home",
+          language: ["ru", "pl", "en", "uk"].includes(language) ? language : "ru",
+          form_id: "booking",
+        });
+      })();
+    </script>
+    <script defer src="thank-you.js?v=c30f6754459d"></script>
+    <script defer src="analytics.js?v=d5445ff258b6"></script>
+  </head>
+  <body>
+    <header class="confirmation-header">
+      <a href="index.html?lang=ru" data-confirmation-home aria-label="Angel's">
+        <img src="assets/angels-wordmark-v2.webp" alt="Angel's" width="800" height="396" />
+      </a>
+    </header>
+    <main class="confirmation-main">
+      <div class="confirmation-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="m13 24 8 8 15-16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      <p class="confirmation-label" data-confirmation-copy="label">Заявка отправлена</p>
+      <h1 data-confirmation-copy="title">Спасибо!</h1>
+      <p class="confirmation-message" data-confirmation-copy="message">Мы получили вашу заявку и свяжемся с вами в ближайшее время.</p>
+      <div class="confirmation-actions">
+        <a class="confirmation-button" href="index.html?lang=ru" data-confirmation-home data-confirmation-copy="home">На главную</a>
+        <a class="confirmation-menu" href="menu.html?lang=ru" data-confirmation-menu data-confirmation-copy="menu">Посмотреть меню</a>
+      </div>
+    </main>
+    <footer class="site-footer confirmation-footer">Żurawia 6/12 · <span data-confirmation-copy="city">Варшава</span></footer>
+  </body>
+</html>

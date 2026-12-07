@@ -181,8 +181,8 @@ bookingForm?.addEventListener("submit", async (event) => {
       throw error;
     }
 
-    // Honeypot responses are intentionally silent and are not real leads.
-    if (!String(payload.website || "").trim()) window.ANGELS_ANALYTICS?.bookingSuccess();
+    // Lead belongs to the thank-you page, never to the submit button or form.
+    if (!String(payload.website || "").trim()) window.ANGELS_BOOKING_CONFIRMATION?.redirect(bookingLanguage());
     bookingForm.reset();
     setBookingDateLimits();
     setBookingStatus("received", "success");
