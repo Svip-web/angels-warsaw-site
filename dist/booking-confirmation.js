@@ -19,9 +19,11 @@
     } catch { /* A booking must remain usable when browser storage is unavailable. */ }
   }
 
-  function redirect(language) {
+  function redirect(language, serverEventId) {
     const lang = languages.includes(language) ? language : "ru";
-    const id = `confirmation_${window.crypto?.randomUUID?.() || `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`}`;
+    const id = typeof serverEventId === "string" && /^booking_[0-9a-f-]{36}$/.test(serverEventId)
+      ? serverEventId
+      : `confirmation_${window.crypto?.randomUUID?.() || `${Date.now().toString(36)}_${Math.random().toString(36).slice(2)}`}`;
     try {
       // No guest details are stored or added to the destination URL.
       sessionStorage.setItem(key, JSON.stringify({ id, createdAt: Date.now(), source: /(?:^|\/)menu\.html$/.test(location.pathname) ? "menu" : "home" }));
