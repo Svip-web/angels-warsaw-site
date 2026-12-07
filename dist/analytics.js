@@ -157,7 +157,7 @@
     generate_lead: ["Lead", "track"],
   };
 
-  function track(name, onceKey) {
+  function track(name, onceKey, eventId) {
     if (!events[name]) return;
     const params = parameters();
     if (googleLoaded && (!onceKey || !sent.google.has(onceKey))) {
@@ -169,7 +169,12 @@
       if (onceKey) sent.meta.add(onceKey);
       const [eventName, method] = events[name];
       // Only fixed, non-personal labels. No form field values or DOM text.
-      window.fbq(method, eventName, { page_type: pageType, language: language(), form_id: "booking" });
+      const params = { page_type: pageType, language: language(), form_id: "booking" };
+      if (typeof eventId === "string" && /^booking_[0-9a-f-]{36}$/.test(eventId)) {
+        window.fbq(method, eventName, params, { eventID: eventId });
+      } else {
+        window.fbq(method, eventName, params);
+      }
     }
   }
 
@@ -304,9 +309,9 @@
   }
 
   window.ANGELS_ANALYTICS = Object.freeze({
-    bookingSuccess() {
+    bookingSuccess(eventId) {
       // Called only from booking.js after HTTP success AND result.ok === true.
-      try { track("generate_lead"); } catch { /* Tracking must never interrupt a booking. */ }
+      try { track("generate_lead", undefined, eventId); } catch { /* Tracking must never interrupt a booking. */ }
       formCycle++;
     },
     getConsent() { return { ...consent }; },

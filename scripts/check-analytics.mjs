@@ -70,6 +70,15 @@ let checks = 0;
 function check(fn) { fn(); checks++; }
 
 check(() => {
+  const e = environment();
+  const eventId = "booking_11111111-1111-4111-8111-111111111111";
+  e.context.ANGELS_ANALYTICS.bookingSuccess(eventId);
+  const lead = e.metaEvents().find(call => call[1] === "Lead");
+  assert.equal(lead[3].eventID, eventId, "Browser Lead must use the server's ID for deduplication");
+  assert.equal(e.googleEvents().at(-1).event, "angels_generate_lead");
+});
+
+check(() => {
   const e = environment({ existingFbq: true, startAnalytics: false, url: "https://angelskaraoke.pl/?lang=uk#booking" });
   assert.equal(e.context.fbq, e.context.existingFbq, "Keep the existing helper wrapper and queue intact");
   assert.equal(e.context._fbq, e.context.fbq);
@@ -234,7 +243,7 @@ check(() => {
 });
 
 check(() => {
-  assert.ok(bookingSource.indexOf('if (!response.ok || result.ok !== true)') < bookingSource.indexOf('ANGELS_ANALYTICS?.bookingSuccess()'));
+  assert.ok(bookingSource.indexOf('if (!response.ok || result.ok !== true)') < bookingSource.indexOf('ANGELS_ANALYTICS?.bookingSuccess(result.meta_event_id)'));
   assert.ok(bookingSource.includes('if (bookingSubmit.disabled) return;'));
   assert.ok(bookingSource.includes('if (!String(payload.website || "").trim())'));
   for (const page of ["index.html", "menu.html"]) {
