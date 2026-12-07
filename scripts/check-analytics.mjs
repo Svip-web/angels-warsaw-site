@@ -244,7 +244,7 @@ check(() => {
 });
 
 check(() => {
-  assert.ok(bookingSource.indexOf('if (!response.ok || result.ok !== true)') < bookingSource.indexOf('ANGELS_BOOKING_CONFIRMATION?.redirect(bookingLanguage())'));
+  assert.ok(bookingSource.indexOf('if (!response.ok || result.ok !== true)') < bookingSource.indexOf('ANGELS_BOOKING_CONFIRMATION?.redirect(bookingLanguage(), result.meta_event_id)'));
   assert.ok(!bookingSource.includes('bookingSuccess()'), "The form must not send a second Lead");
   assert.ok(bookingSource.includes('if (bookingSubmit.disabled) return;'));
   assert.ok(bookingSource.includes('if (!String(payload.website || "").trim())'));
@@ -298,6 +298,15 @@ check(() => {
   assert.equal(e.context.ANGELS_BOOKING_CONFIRMATION.redirect("en"), false, "Blocked storage must not throw or report a fake conversion");
   assert.equal(e.redirects.length, 0);
   assert.equal(e.metaEvents().some(call => call[1] === "Lead"), false);
+});
+
+check(() => {
+  const e = environment();
+  const eventId = "booking_11111111-1111-4111-8111-111111111111";
+  e.context.ANGELS_BOOKING_CONFIRMATION.redirect("en", eventId);
+  const thanks = environment({ url: e.redirects[0], session: e.session });
+  assert.equal(thanks.metaEvents().find(call => call[1] === "Lead")[3].eventID, eventId,
+    "The thank-you Pixel must use the server Lead ID to deduplicate the booking");
 });
 
 console.log(`Analytics check passed: ${checks} consent, event, privacy and integration scenarios. No network or real bookings.`);

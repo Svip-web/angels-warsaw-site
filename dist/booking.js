@@ -49,6 +49,32 @@ function bookingText(key) {
   return bookingCopy[key]?.[lang] || bookingCopy[key]?.ru || "";
 }
 
+function bookingMetaContext() {
+  // Server tracking does not require the browser Pixel to load.
+  // Respect explicit privacy preferences and do not send guest details.
+  try {
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === "1" || window.doNotTrack === "1") return { allowed: false };
+    const url = new URL(location.href);
+    if ([...url.searchParams].some(([key, value]) =>
+      /^(?:e[-_]?mail|phone|tel|mobile|name|first[-_]?name|last[-_]?name|full[-_]?name|address|comment|note|message)$/i.test(key) ||
+      /[^\s@]+@[^\s@]+\.[^\s@]+/.test(value)
+    ) || (url.hash && !/^#[a-z][a-z0-9-]*$/i.test(url.hash))) return { allowed: false };
+    const cookie = (name) => {
+      const entry = document.cookie.split(";").map(part => part.trim()).find(part => part.startsWith(`${name}=`));
+      const value = entry ? decodeURIComponent(entry.slice(name.length + 1)) : "";
+      return /^fb\.\d\.\d{10,16}\.[A-Za-z0-9._-]{1,512}$/.test(value) ? value : undefined;
+    };
+    const fbp = cookie("_fbp");
+    let fbc = cookie("_fbc");
+    const clickId = url.searchParams.get("fbclid");
+    if (!fbc && clickId && /^[A-Za-z0-9_-]{1,512}$/.test(clickId)) fbc = `fb.1.${Date.now()}.${clickId}`;
+    return {
+      allowed: true, source_url: `${url.origin}${url.pathname}`,
+      ...(fbp ? { fbp } : {}), ...(fbc ? { fbc } : {}),
+    };
+  } catch { return { allowed: false }; }
+}
+
 function toDateInputValue(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -158,6 +184,7 @@ bookingForm?.addEventListener("submit", async (event) => {
   const payload = Object.fromEntries(formData.entries());
   payload.lang = bookingLanguage();
   payload.source = `${location.hostname}${location.pathname}`;
+  payload.meta = bookingMetaContext();
   bookingSubmit.disabled = true;
   bookingSubmit.classList.add("is-loading");
   setBookingButton("sending");
@@ -182,7 +209,7 @@ bookingForm?.addEventListener("submit", async (event) => {
     }
 
     // Lead belongs to the thank-you page, never to the submit button or form.
-    if (!String(payload.website || "").trim()) window.ANGELS_BOOKING_CONFIRMATION?.redirect(bookingLanguage());
+    if (!String(payload.website || "").trim()) window.ANGELS_BOOKING_CONFIRMATION?.redirect(bookingLanguage(), result.meta_event_id);
     bookingForm.reset();
     setBookingDateLimits();
     setBookingStatus("received", "success");
