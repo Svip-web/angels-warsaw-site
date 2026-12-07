@@ -181,6 +181,8 @@ a {
 .intro-fresco__half--left {
   right: calc(50% + var(--intro-circle-radius) - 4px - 40.6vh);
   width: 108.4vh;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 clamp(32px, 4vw, 72px));
+  mask-image: linear-gradient(to right, transparent, #000 clamp(32px, 4vw, 72px));
 }
 
 .intro-fresco__half--left img {
@@ -190,6 +192,8 @@ a {
 .intro-fresco__half--right {
   left: calc(50% + var(--intro-circle-radius) - 4px);
   width: calc(72.2vh);
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 clamp(32px, 4vw, 72px));
+  mask-image: linear-gradient(to left, transparent, #000 clamp(32px, 4vw, 72px));
 }
 
 .intro-fresco__half--right img {
