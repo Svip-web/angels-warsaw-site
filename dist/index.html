@@ -49,7 +49,7 @@
       })();
     </script>
     <!-- End Meta Pixel Code -->
-    <link rel="stylesheet" href="consent.css?v=0542ef76ce24" />
+    <link rel="stylesheet" href="consent.css?v=e813d8eba717" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0b0c" />
     <meta name="color-scheme" content="dark" />
@@ -96,8 +96,10 @@
       } catch (error) {}
     </script>
     <link rel="stylesheet" href="styles.css?v=85b61c457b59" />
+    <link rel="stylesheet" href="new-year.css?v=b89dd4788b46" />
     <script defer src="booking-confirmation.js?v=58572db3ded0"></script>
     <script defer src="i18n.js?v=45552a195980"></script>
+    <script defer src="new-year.js?v=eb3a9c50a88c"></script>
     <script defer src="analytics.js?v=d5445ff258b6"></script>
     <script defer src="app.js?v=e4a4d1cb557f"></script>
     <script defer src="booking-attribution.js?v=ab7079762148"></script>
@@ -790,6 +792,40 @@
         </a>
       </div>
     </aside>
+
+    <div class="ny-promo" data-ny-promo data-i18n-skip hidden>
+      <button class="ny-promo__scrim" type="button" tabindex="-1" aria-hidden="true" data-ny-close></button>
+      <section class="ny-promo__dialog" role="dialog" aria-modal="true" aria-labelledby="ny-promo-title" tabindex="-1">
+        <button class="ny-promo__close" type="button" data-ny-close data-ny-attr="aria-label:close"><span></span><span></span></button>
+        <figure class="ny-promo__media">
+          <img src="assets/new-year-2027-wings.webp" alt="" width="941" height="1672" decoding="async" />
+        </figure>
+        <div class="ny-promo__body">
+          <p class="ny-promo__eyebrow" data-ny="eyebrow"></p>
+          <h2 class="ny-promo__title" id="ny-promo-title">
+            <span data-ny="title"></span>
+            <em data-ny="accent"></em>
+            <small>by Angel's</small>
+          </h2>
+          <p class="ny-promo__tagline" data-ny="tagline"></p>
+          <p class="ny-promo__lead" data-ny="lead"></p>
+          <div class="ny-promo__price">
+            <strong>850&nbsp;zł</strong>
+            <span><b data-ny="per"></b><small data-ny="terms"></small></span>
+          </div>
+          <p class="ny-promo__label" data-ny="included"></p>
+          <ul class="ny-promo__list" data-ny-list></ul>
+          <div class="ny-promo__gift">
+            <p class="ny-promo__gift-title" data-ny="giftTitle"></p>
+            <p data-ny="giftText"></p>
+          </div>
+          <div class="ny-promo__actions">
+            <a class="button ny-promo__cta" href="#booking" data-ny-book><span data-ny="cta"></span></a>
+            <p class="ny-promo__note" data-ny="note"></p>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <div class="booking-modal" id="booking" aria-hidden="true">
       <button class="booking-modal__scrim" type="button" aria-label="Закрыть форму бронирования"></button>

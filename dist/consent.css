@@ -19,7 +19,8 @@
 .angels-consent[hidden],
 .angels-consent [hidden],
 .language-gate-open .angels-consent,
-.is-booking-open .angels-consent { display: none !important; }
+.is-booking-open .angels-consent,
+.ny-promo-open .angels-consent { display: none !important; }
 .angels-consent__title { margin: 0 0 10px; font: 400 28px/1.1 "Cormorant Garamond", Georgia, serif; }
 .angels-consent__text { margin: 0; color: #beb9b7; font: inherit; }
 .angels-consent__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
