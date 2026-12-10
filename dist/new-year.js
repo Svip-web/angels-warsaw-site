@@ -28,7 +28,7 @@
       included: "Всё это уже входит",
       items: [
         "Moët & Chandon — бутылка на стол",
-        "Новогоднее застолье: оливье, шуба, мимоза, холодец, канапе с икрой и лососем",
+        "Новогоднее застолье: оливье, шуба, мимоза, холодец, печёночный паштет, канапе со шпротами, с икрой и с лососем",
         "Шоу-программа: живой вокал, шоу двойников, флешмоб от нашей команды",
         "Встречаем Новый год дважды: в 23:00 по Киеву и в 00:00 по Варшаве",
         "Фото и видео вашей ночи",
@@ -51,7 +51,7 @@
       included: "W cenie",
       items: [
         "Moët & Chandon — butelka na stolik",
-        "Noworoczny stół: sałatka Olivier, śledź w futerku, sałatka Mimoza, galareta mięsna, kanapki z kawiorem i łososiem",
+        "Noworoczny stół: sałatka Olivier, śledź w futerku, sałatka Mimoza, galareta mięsna, pasztet z wątróbki, kanapki ze szprotkami, z kawiorem i z łososiem",
         "Show: wokal na żywo, sobowtóry gwiazd, flash mob naszego zespołu",
         "Nowy Rok witamy dwa razy: o 23:00 czasu kijowskiego i o 00:00 w Warszawie",
         "Zdjęcia i wideo z Twojej nocy",
@@ -74,7 +74,7 @@
       included: "Included",
       items: [
         "Moët & Chandon — a bottle per table",
-        "New Year's feast: Olivier salad, herring under a fur coat, Mimosa salad, meat aspic, canapés with caviar and salmon",
+        "New Year's feast: Olivier salad, herring under a fur coat, Mimosa salad, meat aspic, liver pâté, canapés with sprats, caviar and salmon",
         "Show: live vocals, celebrity look-alikes, a flash mob by our team",
         "We ring in the New Year twice: at 23:00 Kyiv time and at 00:00 in Warsaw",
         "Photos and video of your night",
@@ -97,7 +97,7 @@
       included: "Усе це вже входить",
       items: [
         "Moët & Chandon — пляшка на стіл",
-        "Новорічне застілля: олів’є, оселедець під шубою, мімоза, холодець, канапе з ікрою та лососем",
+        "Новорічне застілля: олів’є, оселедець під шубою, мімоза, холодець, печінковий паштет, канапе зі шпротами, з ікрою та з лососем",
         "Шоу-програма: живий вокал, шоу двійників, флешмоб від нашої команди",
         "Зустрічаємо Новий рік двічі: о 23:00 за Києвом і о 00:00 за Варшавою",
         "Фото та відео вашої ночі",
