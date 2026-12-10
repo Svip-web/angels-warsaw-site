@@ -1,5 +1,6 @@
 // New Year's Eve 2026/27 promo banner on the home page.
-// Shows once per browser session, after the language choice, until 1 January 2027 05:00 (Warsaw).
+// Shows on every entry to the site (not when moving between our own pages),
+// after the language choice, until 1 January 2027 05:00 (Warsaw).
 // Preview at any time with ?promo=ny
 (function () {
   "use strict";
@@ -8,7 +9,6 @@
   if (!promo) return;
 
   const ENDS_AT = Date.parse("2027-01-01T05:00:00+01:00");
-  const SEEN_KEY = "angels-ny-2027-seen";
   const EVENT_DATE = "2026-12-31";
   const root = document.documentElement;
   const dialog = promo.querySelector(".ny-promo__dialog");
@@ -139,12 +139,8 @@
     }));
   }
 
-  function remember() {
-    try { sessionStorage.setItem(SEEN_KEY, "1"); } catch (error) {}
-  }
-
-  function alreadySeen() {
-    try { return sessionStorage.getItem(SEEN_KEY) === "1"; } catch (error) { return false; }
+  function cameFromOwnPage() {
+    try { return Boolean(document.referrer) && new URL(document.referrer).host === location.host; } catch (error) { return false; }
   }
 
   function open() {
@@ -154,7 +150,6 @@
     returnFocus = document.activeElement;
     promo.hidden = false;
     root.classList.add("ny-promo-open");
-    remember();
     window.requestAnimationFrame(() => {
       promo.classList.add("is-open");
       dialog.focus({ preventScroll: true });
@@ -211,7 +206,7 @@
   window.addEventListener("angels:languagechange", render);
   render();
 
-  const shouldShow = forced || (Date.now() < ENDS_AT && !alreadySeen());
+  const shouldShow = forced || (Date.now() < ENDS_AT && !cameFromOwnPage());
   if (!shouldShow) return;
 
   // Wait for the first-visit language choice, then show the banner.
