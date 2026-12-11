@@ -68,6 +68,8 @@ jobs:
           FTP_USERNAME: ${{ secrets.HOMEPL_FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.HOMEPL_FTP_PASSWORD }}
           BACKEND_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.backend_only }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.HOMEPL_TELEGRAM_BOT_TOKEN }}
+          META_CAPI_ACCESS_TOKEN: ${{ secrets.HOMEPL_META_CAPI_ACCESS_TOKEN }}
         run: python3 scripts/provision-homepl.py
       - name: Upload the checked static site
         if: github.event_name != 'workflow_dispatch' || inputs.backend_only == false
