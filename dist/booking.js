@@ -185,6 +185,7 @@ bookingForm?.addEventListener("submit", async (event) => {
   payload.lang = bookingLanguage();
   payload.source = `${location.hostname}${location.pathname}`;
   payload.meta = bookingMetaContext();
+  payload.attribution = window.ANGELS_BOOKING_ATTRIBUTION?.get() || {};
   bookingSubmit.disabled = true;
   bookingSubmit.classList.add("is-loading");
   setBookingButton("sending");
