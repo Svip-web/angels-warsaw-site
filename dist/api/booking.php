@@ -33,6 +33,10 @@ try {
     $lines = ["<b>Новая заявка Angel's Warsaw</b>", '', '<b>Дата:</b> ' . $escape($lead['date']), '<b>Время:</b> ' . $escape($lead['time']), '<b>Гостей:</b> ' . $escape($lead['guests']), '<b>Имя:</b> ' . $escape($lead['name']), '<b>Телефон:</b> ' . $escape($lead['phone'])];
     if ($lead['comment'] !== '') $lines[] = '<b>Комментарий:</b> ' . $escape($lead['comment']);
     $lines[] = '<b>Язык:</b> ' . strtoupper($lead['lang']); $lines[] = '<b>Источник:</b> ' . $escape($lead['source']);
+    $mainText = html_entity_decode(strip_tags(implode("\n",$lines)),ENT_QUOTES|ENT_HTML5,'UTF-8');
+    $remaining = max(100,4000-(int)(strlen(mb_convert_encoding($mainText,'UTF-16LE','UTF-8'))/2)-20);
+    $utmText = angels_utm_text($lead['attribution'],min(1800,$remaining));
+    if ($utmText !== '') $lines[] = "\n<b>UTM:</b>\n" . $escape($utmText);
     $upstream = angels_post('https://api.telegram.org/bot' . $config['telegram_token'] . '/sendMessage', ['chat_id'=>$config['telegram_chat_id'],'text'=>implode("\n",$lines),'parse_mode'=>'HTML','disable_web_page_preview'=>true],[],18);
     $result = $upstream['json'];
     if ($upstream['status'] < 200 || $upstream['status'] >= 300 || ($result['ok'] ?? false) !== true) {

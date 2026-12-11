@@ -32,6 +32,19 @@ function angels_storage(): string {
 function angels_attribution($input): array {
     if (!is_array($input)) return [];
     $result = [];
+    $all = [];
+    $rawUtm = is_array($input['utm_all'] ?? null) ? $input['utm_all'] : $input;
+    foreach ($rawUtm as $key=>$rawValues) {
+        if (!is_string($key) || !preg_match('/^utm_[a-z0-9_.-]{1,80}$/iD', $key)) continue;
+        foreach (is_array($rawValues) ? $rawValues : [$rawValues] as $rawValue) {
+            if (!is_string($rawValue)) continue;
+            $value = angels_clean($rawValue,2048);
+            $candidate = $all; $candidate[$key][] = $value;
+            if (strlen(json_encode($candidate,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)) > 12000) break;
+            $all = $candidate;
+        }
+    }
+    if ($all) $result['utm_all'] = $all;
     foreach (['source','channel','utm_source','utm_medium','utm_campaign','utm_content','utm_term','campaign_name','campaign_id','adset_name','adset_id','ad_name','ad_id','placement','site_source_name'] as $key) {
         $value = angels_clean($input[$key] ?? '', 300);
         if ($value !== '' && !preg_match('/[^\s@]+@[^\s@]+\.[^\s@]+/u', $value)) $result[$key] = $value;
@@ -44,6 +57,19 @@ function angels_attribution($input): array {
         $result[$key] = $origin . ($key === 'landing_page' ? ($url['path'] ?? '/') : '');
     }
     return $result;
+}
+function angels_utm_text(array $attribution, int $budget=1800): string {
+    $lines = [];
+    foreach ($attribution['utm_all'] ?? [] as $key=>$values) foreach ($values as $value) $lines[] = $key . '=' . $value;
+    $text = implode("\n",$lines);
+    $utf16 = mb_convert_encoding($text,'UTF-16LE','UTF-8');
+    if (strlen($utf16)/2 > $budget) {
+        $suffix = "\n… Усі мітки збережено в таблиці.";
+        $bytes = max(0,$budget-mb_strlen($suffix))*2;
+        // Cut on Unicode character boundaries; Telegram counts UTF-16 units.
+        $text = mb_convert_encoding(mb_strcut($utf16,0,$bytes,'UTF-16LE'),'UTF-8','UTF-16LE') . $suffix;
+    }
+    return $text;
 }
 function angels_post(string $url, array $data, array $headers=[], int $timeout=8): array {
     $ch = curl_init($url);
