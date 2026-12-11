@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-const ANGELS_UPSTREAM = 'https://angels-warsaw-booking-api.svip201517.chatgpt.site/api/booking';
 const ANGELS_SHEETS = 'https://script.google.com/macros/s/AKfycbz-4fNDcsuDMFZRnBtVboZ1mvw92FNbfLWLWsgnCWly3Dgz5xenvZvtZ5Q_Wps4XbPx/exec';
 const ANGELS_ORIGINS = ['https://angelskaraoke.pl','https://www.angelskaraoke.pl','https://angelskaraoke.com','https://www.angelskaraoke.com','https://svip-web.github.io'];
 function angels_headers(): void {
@@ -17,6 +16,13 @@ function angels_key(): string {
     $key = require $path;
     if (!is_string($key) || !openssl_pkey_get_private($key)) throw new RuntimeException('invalid_key');
     return $key;
+}
+function angels_config(): array {
+    $path = dirname(__DIR__, 2) . '/.booking-private/config.php';
+    if (!is_file($path)) throw new RuntimeException('not_configured');
+    $config = require $path;
+    if (!is_array($config) || empty($config['telegram_token']) || empty($config['telegram_chat_id']) || empty($config['meta_token'])) throw new RuntimeException('not_configured');
+    return $config;
 }
 function angels_storage(): string {
     $path = dirname(__DIR__, 2) . '/.booking-private/outbox';
@@ -56,6 +62,34 @@ function angels_deliver(array $lead): bool {
         return $ok;
     } catch (Throwable $e) { return false; }
 }
+function angels_meta_event(array $p, string $id, string $lang): ?array {
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    if (!in_array($origin, ['https://angelskaraoke.pl','https://www.angelskaraoke.pl'],true) || ($p['meta']['allowed'] ?? false) !== true || ($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1') return null;
+    $url = parse_url(angels_clean($p['meta']['source_url'] ?? '',1500));
+    if (!is_array($url) || (($url['scheme'] ?? '') . '://' . ($url['host'] ?? '')) !== $origin || !in_array($url['path'] ?? '/', ['/', '/index.html', '/menu.html'],true)) return null;
+    $ip = $_SERVER['REMOTE_ADDR'] ?? ''; $ua = angels_clean($_SERVER['HTTP_USER_AGENT'] ?? '',1000);
+    if (!filter_var($ip,FILTER_VALIDATE_IP) || $ua === '') return null;
+    $user = ['client_ip_address'=>$ip,'client_user_agent'=>$ua];
+    foreach (['fbp','fbc'] as $key) if (is_string($p['meta'][$key] ?? null) && preg_match('/^fb\.\d\.\d{10,16}\.[A-Za-z0-9._-]{1,512}$/D', $p['meta'][$key])) $user[$key]=$p['meta'][$key];
+    return ['event_name'=>'Lead','event_time'=>time(),'event_id'=>$id,'action_source'=>'website','event_source_url'=>$origin . ($url['path'] ?? '/') . '?lang=' . $lang,'user_data'=>$user,'custom_data'=>['form_id'=>'booking','page_type'=>($url['path'] ?? '/') === '/menu.html' ? 'menu' : 'home','language'=>$lang]];
+}
+function angels_meta_deliver(array $event, array $config): bool {
+    try {
+        $response = angels_post('https://graph.facebook.com/v25.0/1583813716406623/events', ['data'=>[$event]], ['Authorization: Bearer ' . $config['meta_token']],6);
+        $ok = ($response['json']['events_received'] ?? 0) === 1;
+        error_log('angels-meta id=' . $event['event_id'] . ' status=' . ($ok ? 'accepted' : 'queued'));
+        return $ok;
+    } catch (Throwable $e) { return false; }
+}
+function angels_process(string $file): array {
+    $record = json_decode(substr(file_get_contents($file) ?: '', strlen('<?php exit; ?>')+1),true);
+    if (!is_array($record) || empty($record['lead'])) return ['sheets'=>false,'meta'=>false];
+    if (empty($record['sheets_done'])) $record['sheets_done'] = angels_deliver($record['lead']);
+    if (empty($record['meta_done'])) $record['meta_done'] = empty($record['meta']) || angels_meta_deliver($record['meta'],angels_config());
+    if ($record['sheets_done'] && $record['meta_done']) unlink($file);
+    else file_put_contents($file,'<?php exit; ?>' . "\n" . json_encode($record,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),LOCK_EX);
+    return ['sheets'=>$record['sheets_done'],'meta'=>$record['meta_done']];
+}
 function angels_drain(): void {
     $dir = angels_storage();
     $lock = fopen($dir . '/drain.php','c+');
@@ -65,9 +99,7 @@ function angels_drain(): void {
         if (time()-$last < 60) return;
         ftruncate($lock,0); rewind($lock); fwrite($lock,(string)time()); fflush($lock);
         foreach (array_slice(glob($dir . '/booking_*.php') ?: [],0,3) as $file) {
-            $record = file_get_contents($file);
-            $lead = json_decode(substr($record ?: '',strlen('<?php exit; ?>')+1),true);
-            if (is_array($lead) && angels_deliver($lead)) unlink($file);
+            angels_process($file);
         }
     } finally { flock($lock,LOCK_UN); fclose($lock); }
 }

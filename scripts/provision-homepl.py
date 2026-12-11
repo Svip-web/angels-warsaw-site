@@ -4,6 +4,7 @@ Never print credentials or private keys. Unknown remote files are preserved.
 import base64
 import ftplib
 import io
+import json
 import os
 import ssl
 import subprocess
@@ -28,6 +29,13 @@ with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=40) as ftp:
         print('Created signing key in the private server directory.')
     else:
         print('Kept existing signing key unchanged.')
+    token = os.environ.get('TELEGRAM_BOT_TOKEN', '')
+    meta = os.environ.get('META_CAPI_ACCESS_TOKEN', '')
+    if token and meta:
+        config = json.dumps({'telegram_token': token, 'telegram_chat_id': '-1004470087258', 'meta_token': meta}, separators=(',', ':')).encode()
+        wrapped = b'<?php\nreturn json_decode(base64_decode("' + base64.b64encode(config) + b'"), true);\n'
+        ftp.storbinary('STOR .booking-private/config.php', io.BytesIO(wrapped))
+        print('Stored supplied integration credentials in the protected server configuration.')
     if os.environ.get('BACKEND_ONLY') == 'true':
         if 'api' not in names:
             ftp.mkd('api')
