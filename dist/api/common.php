@@ -42,8 +42,8 @@ function angels_attribution($input): array {
 function angels_post(string $url, array $data, array $headers=[], int $timeout=8): array {
     $ch = curl_init($url);
     curl_setopt_array($ch, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>json_encode($data, JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR), CURLOPT_HTTPHEADER=>array_merge(['Content-Type: application/json'], $headers), CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>4, CURLOPT_TIMEOUT=>$timeout, CURLOPT_FOLLOWLOCATION=>true, CURLOPT_MAXREDIRS=>4, CURLOPT_PROTOCOLS=>CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS=>CURLPROTO_HTTPS]);
-    $raw = curl_exec($ch); $status = (int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE); curl_close($ch);
-    return ['status'=>$status,'json'=>is_string($raw) ? (json_decode($raw,true) ?: []) : []];
+    $raw = curl_exec($ch); $status = (int)curl_getinfo($ch,CURLINFO_RESPONSE_CODE); $errno = curl_errno($ch); curl_close($ch);
+    return ['status'=>$status,'errno'=>$errno,'json'=>is_string($raw) ? (json_decode($raw,true) ?: []) : []];
 }
 function angels_deliver(array $lead): bool {
     try {

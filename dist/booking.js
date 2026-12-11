@@ -5,7 +5,7 @@ const bookingCloseButtons = bookingModal?.querySelectorAll(".booking-modal__clos
 const bookingOpeners = document.querySelectorAll('a[href="#booking"]');
 const bookingStatus = bookingModal?.querySelector(".booking-form__status");
 const bookingSubmit = bookingModal?.querySelector(".booking-form__submit");
-const bookingEndpoint = "https://angelskaraoke.pl/api/booking.php";
+const bookingEndpoint = "https://angels-warsaw-booking-api.svip201517.chatgpt.site/api/booking";
 let bookingReturnFocus = null;
 let bookingStatusKey = "";
 let bookingButtonKey = "submit";
