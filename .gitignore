@@ -1,4 +1,5 @@
 .env
+.booking-private/
 node_modules/
 local-server.log
 local-server-error.log

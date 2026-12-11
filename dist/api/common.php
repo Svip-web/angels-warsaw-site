@@ -34,7 +34,7 @@ function angels_attribution($input): array {
         $url = parse_url(angels_clean($input[$key] ?? '', 1500));
         if (!is_array($url) || !in_array($url['scheme'] ?? '', ['https','http'], true) || empty($url['host']) || isset($url['user']) || isset($url['pass'])) continue;
         $origin = $url['scheme'] . '://' . $url['host'] . (isset($url['port']) ? ':' . $url['port'] : '');
-        if ($key === 'landing_page' && !in_array($origin, ANGELS_ORIGINS, true)) continue;
+        if ($key === 'landing_page' && (!in_array($origin, ANGELS_ORIGINS, true) || !in_array($url['path'] ?? '/', ['/', '/index.html', '/menu.html'], true))) continue;
         $result[$key] = $origin . ($key === 'landing_page' ? ($url['path'] ?? '/') : '');
     }
     return $result;
