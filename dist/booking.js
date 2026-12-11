@@ -5,7 +5,7 @@ const bookingCloseButtons = bookingModal?.querySelectorAll(".booking-modal__clos
 const bookingOpeners = document.querySelectorAll('a[href="#booking"]');
 const bookingStatus = bookingModal?.querySelector(".booking-form__status");
 const bookingSubmit = bookingModal?.querySelector(".booking-form__submit");
-const bookingEndpoint = "https://angels-warsaw-booking-api.svip201517.chatgpt.site/api/booking";
+const bookingEndpoint = "https://angelskaraoke.pl/api/booking.php";
 let bookingReturnFocus = null;
 let bookingStatusKey = "";
 let bookingButtonKey = "submit";
@@ -185,6 +185,7 @@ bookingForm?.addEventListener("submit", async (event) => {
   payload.lang = bookingLanguage();
   payload.source = `${location.hostname}${location.pathname}`;
   payload.meta = bookingMetaContext();
+  payload.attribution = window.ANGELS_BOOKING_ATTRIBUTION?.get() || {};
   bookingSubmit.disabled = true;
   bookingSubmit.classList.add("is-loading");
   setBookingButton("sending");

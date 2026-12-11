@@ -1,0 +1,12 @@
+name: Retry queued Google Sheets deliveries
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: curl --fail --silent --show-error --max-time 45 -X POST https://angelskaraoke.pl/api/retry.php
