@@ -41,7 +41,12 @@ function doPost(e) {
         dateSerial, timeSerial, '', '', bookingDate, '', a.source || 'Не определён', a.channel || 'Не определён',
         lead.guests, lead.time, lead.lang, a.utm_source, a.utm_medium, a.utm_campaign, a.utm_content, a.utm_term,
         a.campaign_id, a.adset_id, a.ad_name, a.ad_id, a.landing_page, a.referrer, lead.id, lead.source];
-      tab.getRange(row, 1, 1, 30).setValues([values.map(angelsCell_)]);
+      const cells = values.map(angelsCell_);
+      if (tab.getMaxColumns() >= 31 && tab.getRange(1, 31).getDisplayValue() === 'Усі UTM') {
+        const all = a.utm_all || Object.fromEntries(Object.entries(a).filter(([name]) => /^utm_/i.test(name)));
+        cells.push(Object.keys(all).length ? JSON.stringify(all).slice(0,16000) : '');
+      }
+      tab.getRange(row, 1, 1, cells.length).setValues([cells]);
       tab.getRange(row, 2).setNumberFormat('@');
       tab.getRange(row, 7).setNumberFormat('dd.MM.yyyy');
       tab.getRange(row, 8).setNumberFormat('HH:mm:ss');

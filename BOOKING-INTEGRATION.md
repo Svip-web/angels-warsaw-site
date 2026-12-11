@@ -51,3 +51,10 @@ publication includes PHP. Never enable a destructive clean-slate FTP upload.
 
 Diagnostic messages contain only booking IDs and delivery status, not contacts,
 request bodies or keys. Existing table sharing was not changed by this integration.
+
+UTM update: standard fields remain in R–V, while the full arbitrary utm_* map
+(including repeated names) is stored as JSON in AE (Усі UTM). The browser retains
+it when navigating to the menu. Telegram now includes a UTM section. Long UTM
+sets are abbreviated only in the Telegram preview to fit its message limit; the
+full accepted map remains in the sheet. Non-UTM arbitrary query parameters are
+not collected. Existing contacts, statuses, and columns are not shifted.

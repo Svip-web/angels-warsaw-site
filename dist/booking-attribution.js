@@ -5,14 +5,34 @@
   const fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'campaign_name', 'campaign_id', 'adset_name', 'adset_id', 'ad_name', 'ad_id', 'placement', 'site_source_name'];
   const clean = value => typeof value === 'string' && !/[^\s@]+@[^\s@]+\.[^\s@]+/.test(value)
     ? value.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 300) : '';
+  const utmName = name => /^utm_[a-z0-9_.-]{1,80}$/i.test(name);
+  function allUtm(entries) {
+    const result = Object.create(null);
+    for (const [name, raw] of entries) {
+      if (!utmName(name)) continue;
+      for (const item of Array.isArray(raw) ? raw : [raw]) {
+        if (typeof item !== 'string') continue;
+        const value = item.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 2048);
+        const candidate = { ...result, [name]: [...(result[name] || []), value] };
+        // Bound request size, without restricting UTM names to a fixed list.
+        if (encodeURIComponent(JSON.stringify(candidate)).length > 12000) break;
+        result[name] = candidate[name];
+      }
+    }
+    return result;
+  }
   const sourceName = value => ({ ig: 'instagram', instagram: 'instagram', fb: 'facebook', facebook: 'facebook', an: 'meta_audience_network', msg: 'messenger', google: 'google', bing: 'bing' }[value.toLowerCase()] || value.toLowerCase());
   function context() {
     const current = new URL(location.href);
     const result = {};
     for (const field of fields) { const value = clean(current.searchParams.get(field)); if (value) result[field] = value; }
+    result.utm_all = allUtm(current.searchParams.entries());
+    for (const [name, values] of Object.entries(result.utm_all)) {
+      if (fields.includes(name.toLowerCase()) && !result[name.toLowerCase()]) result[name.toLowerCase()] = clean(values[0]);
+    }
     let referrer = '';
     try { const ref = new URL(document.referrer); if (/^https?:$/.test(ref.protocol) && ref.origin !== current.origin) referrer = ref.origin; } catch { /* Direct visit. */ }
-    const tagged = fields.some(field => result[field]);
+    const tagged = Object.keys(result.utm_all).length > 0 || fields.some(field => result[field]);
     // A first-party session retains the entry tags when menu links remove the query string.
     if (!tagged && !current.searchParams.has('gclid') && !current.searchParams.has('fbclid') && !referrer) {
       try {
@@ -51,6 +71,7 @@
       for (const field of [...fields, 'source', 'channel', 'landing_page', 'referrer']) {
         const value = clean(entry[field]); if (value) result[field] = value;
       }
+      result.utm_all = allUtm(Object.entries(entry.utm_all || entry));
       return result;
     },
   });

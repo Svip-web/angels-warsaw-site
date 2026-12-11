@@ -19,3 +19,6 @@ jobs:
           node-version: '22'
       - run: npm run check
       - run: npm run check:analytics
+      - run: node scripts/check-attribution.mjs
+      - run: node analytics/google-sheets/check-receiver.mjs
+      - run: php scripts/check-attribution.php
