@@ -107,7 +107,7 @@ Meta обнаружено активное правило 1204561215570202: те
 GA4 события передаются исключительно через указанные Custom Event triggers.
 Сайт не выполняет прямые вызовы GA4 `gtag('event', ...)`.
 
-Параметры Data Layer: `page_type` (home/menu), `language` (ru/pl/en/uk),
+Параметры Data Layer: `page_type` (home/menu/new_year), `language` (ru/pl/en/uk),
 `form_id` (booking), `form_location` (home/menu), безопасные `page_location`,
 `page_referrer`, фиксированный `page_title`.
 Имя, телефон, комментарий, дата, время, число гостей и значения полей

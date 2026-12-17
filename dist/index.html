@@ -49,7 +49,7 @@
       })();
     </script>
     <!-- End Meta Pixel Code -->
-    <link rel="stylesheet" href="consent.css?v=e813d8eba717" />
+    <link rel="stylesheet" href="consent.css?v=0542ef76ce24" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b0b0c" />
     <meta name="color-scheme" content="dark" />
@@ -95,13 +95,11 @@
         }
       } catch (error) {}
     </script>
-    <link rel="stylesheet" href="styles.css?v=85b61c457b59" />
-    <link rel="stylesheet" href="new-year.css?v=20fc2bd687ac" />
+    <link rel="stylesheet" href="styles.css?v=3514326a7a3b" />
     <script defer src="booking-confirmation.js?v=58572db3ded0"></script>
-    <script defer src="i18n.js?v=45552a195980"></script>
-    <script defer src="new-year.js?v=dc94b85dabe7"></script>
-    <script defer src="analytics.js?v=d5445ff258b6"></script>
-    <script defer src="app.js?v=e4a4d1cb557f"></script>
+    <script defer src="i18n.js?v=42d3d0d2e2d7"></script>
+    <script defer src="analytics.js?v=2e1bc036b019"></script>
+    <script defer src="app.js?v=a6f782156f4e"></script>
     <script defer src="booking-attribution.js?v=ab7079762148"></script>
     <script defer src="booking.js?v=51ca51bb4768"></script>
     <script type="application/ld+json">
@@ -503,6 +501,18 @@
 
         <div class="section-shell events-carousel" role="region" aria-label="Особенные вечера Angel's">
           <div class="event-cards">
+            <article class="event-card event-card--birthday event-card--new-year" data-reveal data-hide-after="2027-01-01T05:00:00+01:00">
+              <div class="event-card__media">
+                <img src="assets/new-year-2027-piano.webp" alt="Новогодняя ночь в Angel's — кролик с микрофоном у рояля с красным бантом" width="1150" height="1368" style="object-position: 50% 30%" loading="lazy" decoding="async" />
+              </div>
+              <div class="event-card__content">
+                <p class="event-card__date"><span>31 декабря</span></p>
+                <h3>Тот самый Новый год <em>по-новому</em></h3>
+                <p class="event-card__description">Новогодняя ночь в Angel's: бутылка Moët на стол, застолье из детства, шоу-программа и подарок на 1 января. 850 zł с человека.</p>
+                <a class="button event-card__button" href="new-year.html">Подробнее</a>
+              </div>
+            </article>
+
             <article class="event-card event-card--birthday" data-reveal>
               <div class="event-card__media">
                 <img src="assets/event-ladies-night.webp" alt="Афиша Ladies Night в Angel's — каждый вторник с 22:00" width="1600" height="1200" style="object-position: 50% 0%" loading="lazy" decoding="async" />
@@ -792,41 +802,6 @@
         </a>
       </div>
     </aside>
-
-    <div class="ny-promo" data-ny-promo data-i18n-skip hidden>
-      <button class="ny-promo__scrim" type="button" tabindex="-1" aria-hidden="true" data-ny-close></button>
-      <section class="ny-promo__dialog" role="dialog" aria-modal="true" aria-labelledby="ny-promo-title" tabindex="-1">
-        <button class="ny-promo__close" type="button" data-ny-close data-ny-attr="aria-label:close"><span></span><span></span></button>
-        <figure class="ny-promo__media">
-          <img src="assets/new-year-2027-wings.webp" alt="" width="941" height="1672" decoding="async" />
-        </figure>
-        <div class="ny-promo__body">
-          <div class="ny-promo__content">
-          <p class="ny-promo__eyebrow" data-ny="eyebrow"></p>
-          <h2 class="ny-promo__title" id="ny-promo-title">
-            <span data-ny="title"></span>
-            <em data-ny="accent"></em>
-            <small>by Angel's</small>
-          </h2>
-          <p class="ny-promo__tagline" data-ny="tagline"></p>
-          <div class="ny-promo__price">
-            <strong>850&nbsp;zł</strong>
-            <span><b data-ny="per"></b><small data-ny="terms"></small></span>
-          </div>
-          <p class="ny-promo__label" data-ny="included"></p>
-          <ul class="ny-promo__list" data-ny-list></ul>
-          <div class="ny-promo__gift">
-            <p class="ny-promo__gift-title" data-ny="giftTitle"></p>
-            <p data-ny="giftText"></p>
-          </div>
-          </div>
-          <div class="ny-promo__actions">
-            <a class="button ny-promo__cta" href="#booking" data-ny-book><span data-ny="cta"></span></a>
-            <p class="ny-promo__note" data-ny="note"></p>
-          </div>
-        </div>
-      </section>
-    </div>
 
     <div class="booking-modal" id="booking" aria-hidden="true">
       <button class="booking-modal__scrim" type="button" aria-label="Закрыть форму бронирования"></button>

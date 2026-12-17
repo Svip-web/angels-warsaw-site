@@ -634,3 +634,9 @@ menuPanel.inert = true;
 setHeroInteractiveState(hero.classList.contains("is-revealed"));
 updateScrollProgress(window.scrollY);
 window.__resetAngelsHero = resetHero;
+
+// Seasonal cards (e.g. New Year's Eve) disappear on their own after the date.
+document.querySelectorAll("[data-hide-after]").forEach((node) => {
+  const endsAt = Date.parse(node.dataset.hideAfter);
+  if (Number.isFinite(endsAt) && Date.now() >= endsAt) node.remove();
+});

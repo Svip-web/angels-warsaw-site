@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const siteRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
-for (const page of ["index.html", "menu.html", "thank-you.html"]) {
+for (const page of ["index.html", "menu.html", "new-year.html", "thank-you.html"]) {
   const path = join(siteRoot, page);
   const html = readFileSync(path, "utf8");
   const updated = html.replace(/(src|href)="([a-zA-Z0-9._/-]+\.(?:css|js))(?:\?[^"]*)?"/g, (_match, attribute, asset) => {

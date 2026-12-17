@@ -8549,3 +8549,51 @@ html.language-gate-open .language-gate,
     height: auto;
   }
 }
+
+/* New Year's Eve 2026/27 card: full row on top of "Special evenings". */
+.event-card--new-year {
+  grid-column: 1 / -1;
+  min-height: 640px;
+  border-color: rgba(214, 179, 106, 0.42);
+}
+
+.event-card--new-year .event-card__media img {
+  filter: brightness(0.78) saturate(0.95);
+}
+
+.event-card--new-year .event-card__media::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 55%, transparent 80%);
+  content: "";
+}
+
+.event-card--new-year .event-card__content {
+  right: auto;
+  max-width: min(640px, calc(100% - 56px));
+}
+
+.event-card--new-year h3 em {
+  color: #d6b36a;
+  font-style: italic;
+}
+
+.event-card--new-year .event-card__description {
+  max-width: 520px;
+}
+
+@media (max-width: 760px) {
+  .event-card--new-year {
+    min-height: 620px;
+  }
+
+  .event-card--new-year .event-card__media::before {
+    background: linear-gradient(180deg, transparent 25%, rgba(0, 0, 0, 0.88) 72%);
+  }
+
+  .event-card--new-year h3 {
+    font-size: clamp(2.5rem, 10.5vw, 3.2rem);
+    line-height: 0.92;
+  }
+}

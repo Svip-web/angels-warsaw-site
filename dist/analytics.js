@@ -9,10 +9,11 @@
   const MAX_AGE = 180 * 24 * 60 * 60 * 1000;
   const isMenu = /(?:^|\/)menu\.html$/.test(location.pathname);
   const isThankYou = /(?:^|\/)thank-you\.html$/.test(location.pathname);
+  const isNewYear = /(?:^|\/)new-year\.html$/.test(location.pathname);
   const confirmation = isThankYou ? window.ANGELS_BOOKING_CONFIRMATION?.receipt : null;
   // Direct/expired/refresh visits are redirected home without conversion tags.
   if (isThankYou && !confirmation) return;
-  const pageType = isThankYou ? "thank_you" : isMenu ? "menu" : "home";
+  const pageType = isThankYou ? "thank_you" : isMenu ? "menu" : isNewYear ? "new_year" : "home";
   // The standard inline Meta code owns its one PageView; GTM still receives page_view here.
   const sent = { google: new Set(), meta: new Set(["page"]) };
   let consent = { analytics: false, marketing: false };
