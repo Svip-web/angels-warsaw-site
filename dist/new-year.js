@@ -1,24 +1,17 @@
-// New Year's Eve 2026/27 promo banner on the home page.
-// Shows on every entry to the site (not when moving between our own pages),
-// after the language choice, until 1 January 2027 05:00 (Warsaw).
-// Preview at any time with ?promo=ny
+// New Year's Eve 2026/27 page (new-year.html): fills the offer in the chosen language
+// and prefills the booking form with 31.12.
 (function () {
   "use strict";
 
-  const promo = document.querySelector("[data-ny-promo]");
-  if (!promo) return;
+  const page = document.querySelector("[data-ny-page]");
+  if (!page) return;
 
-  const ENDS_AT = Date.parse("2027-01-01T05:00:00+01:00");
   const EVENT_DATE = "2026-12-31";
   const root = document.documentElement;
-  const dialog = promo.querySelector(".ny-promo__dialog");
-  const list = promo.querySelector("[data-ny-list]");
-  const bookButton = promo.querySelector("[data-ny-book]");
-  const forced = new URLSearchParams(location.search).get("promo") === "ny";
-  let returnFocus = null;
 
   const copy = {
     ru: {
+      pageTitle: "Новый год 2027 — Angel's Варшава",
       eyebrow: "Новогодняя ночь · 31.12",
       title: "Тот самый Новый\u00a0год",
       accent: "по\u2011новому",
@@ -42,6 +35,7 @@
       bookingNote: "Новый год 31.12",
     },
     pl: {
+      pageTitle: "Sylwester 2026/27 — Angel's Warszawa",
       eyebrow: "Sylwester · 31.12",
       title: "Ten Sylwester z\u00a0dzieciństwa",
       accent: "po nowemu",
@@ -65,6 +59,7 @@
       bookingNote: "Sylwester 31.12",
     },
     en: {
+      pageTitle: "New Year's Eve 2026/27 — Angel's Warsaw",
       eyebrow: "New Year's Eve · 31.12",
       title: "The New Year you remember,",
       accent: "made new",
@@ -88,6 +83,7 @@
       bookingNote: "New Year's Eve 31.12",
     },
     uk: {
+      pageTitle: "Новий рік 2027 — Angel's Варшава",
       eyebrow: "Новорічна ніч · 31.12",
       title: "Той самий Новий\u00a0рік",
       accent: "по\u2011новому",
@@ -120,44 +116,18 @@
   function render() {
     const lang = language();
     const text = copy[lang];
-    promo.setAttribute("lang", lang);
-    promo.querySelectorAll("[data-ny]").forEach((node) => {
+    page.setAttribute("lang", lang);
+    document.title = text.pageTitle;
+    page.querySelectorAll("[data-ny]").forEach((node) => {
       node.textContent = text[node.dataset.ny] || "";
     });
-    promo.querySelectorAll("[data-ny-attr]").forEach((node) => {
-      const [attribute, key] = node.dataset.nyAttr.split(":");
-      node.setAttribute(attribute, text[key]);
+    page.querySelectorAll("[data-ny-list]").forEach((list) => {
+      list.replaceChildren(...text.items.map((item) => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        return li;
+      }));
     });
-    list.replaceChildren(...text.items.map((item) => {
-      const li = document.createElement("li");
-      li.textContent = item;
-      return li;
-    }));
-  }
-
-  function cameFromOwnPage() {
-    try { return Boolean(document.referrer) && new URL(document.referrer).host === location.host; } catch (error) { return false; }
-  }
-
-  function open() {
-    if (promo.classList.contains("is-open")) return;
-    if (document.body.classList.contains("is-booking-open") || location.hash === "#booking") return;
-    render();
-    returnFocus = document.activeElement;
-    promo.hidden = false;
-    root.classList.add("ny-promo-open");
-    window.requestAnimationFrame(() => {
-      promo.classList.add("is-open");
-      dialog.focus({ preventScroll: true });
-    });
-  }
-
-  function close({ restoreFocus = true } = {}) {
-    if (!promo.classList.contains("is-open")) return;
-    promo.classList.remove("is-open");
-    root.classList.remove("ny-promo-open");
-    window.setTimeout(() => { promo.hidden = true; }, 420);
-    if (restoreFocus && returnFocus instanceof HTMLElement) returnFocus.focus({ preventScroll: true });
   }
 
   function prefillBooking() {
@@ -168,52 +138,15 @@
     if (note && !note.value.trim()) note.value = copy[language()].bookingNote;
   }
 
-  promo.querySelectorAll("[data-ny-close]").forEach((button) => {
-    button.addEventListener("click", () => close());
-  });
-
   // booking.js opens the booking form for every link to #booking.
-  bookButton.addEventListener("click", () => {
-    prefillBooking();
-    close({ restoreFocus: false });
+  document.querySelectorAll('a[href="#booking"]').forEach((link) => {
+    link.addEventListener("click", prefillBooking);
   });
-
-  document.addEventListener("keydown", (event) => {
-    if (!promo.classList.contains("is-open")) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close();
-      return;
-    }
-    if (event.key !== "Tab") return;
-    const focusable = [...dialog.querySelectorAll("button, a[href]")].filter((node) => node.offsetParent !== null);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#booking") prefillBooking();
   });
 
   window.addEventListener("angels:languagechange", render);
   render();
-
-  const shouldShow = forced || (Date.now() < ENDS_AT && !cameFromOwnPage());
-  if (!shouldShow) return;
-
-  // Wait for the first-visit language choice, then show the banner.
-  if (root.classList.contains("language-gate-open")) {
-    const watcher = new MutationObserver(() => {
-      if (root.classList.contains("language-gate-open")) return;
-      watcher.disconnect();
-      window.setTimeout(open, 700);
-    });
-    watcher.observe(root, { attributes: true, attributeFilter: ["class"] });
-  } else {
-    window.setTimeout(open, 1200);
-  }
+  if (location.hash === "#booking") prefillBooking();
 })();

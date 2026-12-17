@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Meta Pixel Code: 1583813716406623. Initialized on page load. -->
+    <script id="angels-meta-pixel-code">
+      (() => {
+        const url = new URL(location.href);
+        if (/(?:^|\/)thank-you\.html$/.test(url.pathname) && !window.ANGELS_BOOKING_CONFIRMATION?.receipt) return;
+        if ([...url.searchParams].some(([key, value]) =>
+          /^(?:e[-_]?mail|phone|tel|mobile|name|first[-_]?name|last[-_]?name|full[-_]?name|address|comment|note|message)$/i.test(key) ||
+          /[^\s@]+@[^\s@]+\.[^\s@]+/.test(value)
+        ) || (url.hash && !/^#[a-z][a-z0-9-]*$/i.test(url.hash))) return;
+        if (document.getElementById("angels-meta-pixel")) return;
+
+        !function(f,b,e,v,n,t,s) {
+          // A helper can create fbq's queue before the actual Meta SDK exists.
+          // Preserve that queue, but do not mistake it for a loaded SDK.
+          n=f.fbq;
+          if(!n) {
+            n=f.fbq=function(){n.callMethod?
+            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+            n.queue=[];
+          }
+          if(typeof n.callMethod==='function')return;
+          if(Array.from(b.getElementsByTagName(e)).some(script=>
+            /^https:\/\/connect\.facebook\.net\/[^/]+\/fbevents\.js(?:[?#]|$)/.test(script.src)
+          ))return;
+          t=b.createElement(e);t.async=!0;t.id="angels-meta-pixel";
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s);
+        }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+
+        // Explicit events only: a submit-button click must never become a Lead.
+        fbq("set", "autoConfig", false, "1583813716406623");
+        fbq("optOut", "1583813716406623", "ESTRuleEngine");
+        fbq("init", "1583813716406623");
+        let language = url.searchParams.get("lang");
+        if (language === "ua") language = "uk";
+        try {
+          if (!["ru", "pl", "en", "uk"].includes(language)) language = localStorage.getItem("angels-language");
+        } catch {}
+        fbq("track", "PageView", {
+          page_type: /(?:^|\/)thank-you\.html$/.test(url.pathname) ? "thank_you" : /(?:^|\/)menu\.html$/.test(url.pathname) ? "menu" : "home",
+          language: ["ru", "pl", "en", "uk"].includes(language) ? language : "ru",
+          form_id: "booking",
+        });
+      })();
+    </script>
+    <!-- End Meta Pixel Code -->
+    <link rel="stylesheet" href="consent.css?v=0542ef76ce24" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta
+      name="description"
+      content="Новогодняя ночь 31.12 в Angel's Варшава: «Тот самый Новый год по-новому». 850 zł с человека — Moët на стол, новогоднее застолье, шоу-программа и подарок на 1 января."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Тот самый Новый год по-новому by Angel's" />
+    <meta property="og:description" content="31.12 в Angel's Варшава: 850 zł с человека — Moët на стол, новогоднее застолье, шоу-программа и подарок на 1 января." />
+    <meta property="og:image" content="https://angelskaraoke.pl/assets/new-year-2027-wings.webp" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <title>Новый год 2027 — Angel's Варшава</title>
+    <script>
+      try {
+        if (!/(?:^|[?&])lang=/.test(location.search) && !["pl", "en", "uk", "ru"].includes(localStorage.getItem("angels-language"))) {
+          document.documentElement.classList.add("language-gate-open");
+        }
+      } catch (error) {}
+    </script>
+    <link rel="stylesheet" href="styles.css?v=3514326a7a3b" />
+    <link rel="stylesheet" href="new-year.css?v=385d636d00e9" />
+    <script defer src="booking-confirmation.js?v=58572db3ded0"></script>
+    <script defer src="i18n.js?v=42d3d0d2e2d7"></script>
+    <script defer src="new-year.js?v=df3d8280c4b9"></script>
+    <script defer src="analytics.js?v=2e1bc036b019"></script>
+    <script defer src="booking-attribution.js?v=ab7079762148"></script>
+    <script defer src="booking.js?v=51ca51bb4768"></script>
+  </head>
+  <body class="menu-page ny-page-body">
+    <div class="language-gate" data-language-gate data-i18n-skip role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="language-gate-title">
+      <div class="language-gate__inner">
+        <img class="language-gate__logo" src="assets/angels-wordmark-v2.webp" alt="Angel's" width="800" height="396" decoding="async" />
+        <p class="language-gate__title" id="language-gate-title">Język · Language · Мова · Язык</p>
+        <div class="language-gate__options">
+        <button class="language-gate__option" type="button" data-gate-lang="pl" lang="pl">
+          <span class="language-gate__flag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="12" fill="#fff" /><rect y="12" width="24" height="12" fill="#dc143c" /></svg></span><span>Polski</span>
+        </button>
+        <button class="language-gate__option" type="button" data-gate-lang="en" lang="en">
+          <span class="language-gate__flag"><svg viewBox="15 0 30 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="language-gate-gb"><path d="M30 15h30v15zv15H0zH0V0zV0h30z" /></clipPath><rect width="60" height="30" fill="#012169" /><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6" /><path d="M0 0l60 30m0-30L0 30" clip-path="url(#language-gate-gb)" stroke="#c8102e" stroke-width="4" /><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10" /><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6" /></svg></span><span>English</span>
+        </button>
+        <button class="language-gate__option" type="button" data-gate-lang="uk" lang="uk">
+          <span class="language-gate__flag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="12" fill="#0057b7" /><rect y="12" width="24" height="12" fill="#ffd700" /></svg></span><span>Українська</span>
+        </button>
+        <button class="language-gate__option" type="button" data-gate-lang="ru" lang="ru">
+          <span class="language-gate__flag"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="8" fill="#fff" /><rect y="8" width="24" height="8" fill="#0039a6" /><rect y="16" width="24" height="8" fill="#d52b1e" /></svg></span><span>Русский</span>
+        </button>
+        </div>
+      </div>
+    </div>
+    <header class="menu-page__header">
+      <div class="menu-page__header-start">
+      <a class="menu-page__back" href="index.html#events" aria-label="Вернуться на главную">
+        <svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg><span>На главную</span>
+      </a>
+      <div class="menu-page__languages">
+        <select data-language-select aria-label="Язык">
+          <option value="pl">PL</option>
+          <option value="en">EN</option>
+          <option value="uk" title="Українська 🇺🇦">UA</option>
+          <option value="ru">RU</option>
+        </select>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </div>
+      </div>
+      <a class="menu-page__logo" href="index.html#hero" aria-label="Angel's — на главную">
+        <img src="assets/angels-wordmark-v2.webp" alt="Angel's" width="800" height="396" decoding="async" />
+      </a>
+      <a class="button menu-page__booking" href="#booking">
+        <span class="menu-page__booking-full">Забронировать стол</span>
+        <span class="menu-page__booking-short">Бронь</span>
+      </a>
+    </header>
+
+    <main class="ny-page" data-ny-page data-i18n-skip>
+      <section class="ny-hero" aria-labelledby="ny-title">
+        <figure class="ny-hero__media">
+          <img src="assets/new-year-2027-wings.webp" alt="" width="941" height="1672" decoding="async" fetchpriority="high" />
+        </figure>
+        <div class="ny-hero__body">
+          <p class="ny-eyebrow" data-ny="eyebrow"></p>
+          <h1 class="ny-title" id="ny-title">
+            <span data-ny="title"></span>
+            <em data-ny="accent"></em>
+            <small>by Angel's</small>
+          </h1>
+          <p class="ny-tagline" data-ny="tagline"></p>
+          <div class="ny-price">
+            <strong>850&nbsp;zł</strong>
+            <span><b data-ny="per"></b><small data-ny="terms"></small></span>
+          </div>
+          <div class="ny-actions">
+            <a class="button ny-cta" href="#booking" data-ny-book><span data-ny="cta"></span></a>
+            <p class="ny-note" data-ny="note"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="ny-included" aria-labelledby="ny-included-title">
+        <div class="ny-included__body">
+          <h2 class="ny-label" id="ny-included-title" data-ny="included"></h2>
+          <ul class="ny-list" data-ny-list></ul>
+          <div class="ny-gift">
+            <p class="ny-gift__title" data-ny="giftTitle"></p>
+            <p data-ny="giftText"></p>
+          </div>
+          <div class="ny-actions">
+            <a class="button ny-cta" href="#booking" data-ny-book><span data-ny="cta"></span></a>
+          </div>
+        </div>
+        <figure class="ny-included__media">
+          <img src="assets/new-year-2027-piano-tall.webp" alt="" width="941" height="1672" loading="lazy" decoding="async" />
+        </figure>
+      </section>
+    </main>
+
+    <footer class="menu-page__footer">
+      <a href="index.html#hero">Angel's Варшава</a>
+      <a
+        href="https://www.google.com/maps/search/?api=1&amp;query=Zurawia+6%2F12+Warsaw+Poland"
+        target="_blank"
+        rel="noreferrer"
+        class="link-with-icon"
+      ><span>Żurawia 6/12, Варшава</span><svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></a>
+      <span>© 2026</span>
+    </footer>
+    <div class="booking-modal" id="booking" aria-hidden="true">
+      <button class="booking-modal__scrim" type="button" aria-label="Закрыть форму бронирования"></button>
+      <section
+        class="booking-modal__dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="booking-title"
+        aria-describedby="booking-description"
+        tabindex="-1"
+      >
+        <button class="booking-modal__close" type="button" aria-label="Закрыть форму">
+          <span></span><span></span>
+        </button>
+        <div class="booking-modal__intro">
+          <p class="booking-modal__eyebrow">Angel's</p>
+          <h2 id="booking-title">Бронирование</h2>
+          <p id="booking-description">
+            Оставьте заявку — мы свяжемся с вами.
+          </p>
+          <div class="booking-modal__facts" aria-label="Информация о бронировании">
+            <span>Żurawia 6/12, Варшава</span>
+          </div>
+        </div>
+        <form class="booking-form" id="booking-form" novalidate>
+          <div class="booking-form__grid">
+            <label class="booking-field">
+              <span>Дата</span>
+              <input type="date" name="date" required autocomplete="off" />
+            </label>
+            <label class="booking-field">
+              <span>Время</span>
+              <select name="time" required>
+                <option value="">Выберите</option>
+                <option value="21:00">21:00</option>
+                <option value="21:30">21:30</option>
+                <option value="22:00">22:00</option>
+                <option value="22:30">22:30</option>
+                <option value="23:00">23:00</option>
+                <option value="23:30">23:30</option>
+                <option value="00:00">00:00</option>
+                <option value="00:30">00:30</option>
+                <option value="01:00">01:00</option>
+                <option value="01:30">01:30</option>
+                <option value="02:00">02:00</option>
+                <option value="02:30">02:30</option>
+                <option value="03:00">03:00</option>
+                <option value="03:30">03:30</option>
+                <option value="04:00">04:00</option>
+              </select>
+            </label>
+            <label class="booking-field">
+              <span>Количество гостей</span>
+              <input type="number" name="guests" min="1" max="60" step="1" inputmode="numeric" placeholder="2" required />
+            </label>
+            <label class="booking-field">
+              <span>Ваше имя</span>
+              <input type="text" name="name" minlength="2" maxlength="80" autocomplete="name" placeholder="Имя" required />
+            </label>
+            <label class="booking-field booking-field--wide">
+              <span>Номер телефона</span>
+              <input type="tel" name="phone" maxlength="32" autocomplete="tel" inputmode="tel" placeholder="+48 000 000 000" required />
+            </label>
+            <label class="booking-field booking-field--wide">
+              <span>Комментарий <small>необязательно</small></span>
+              <textarea name="note" maxlength="500" rows="2" placeholder="Повод, пожелания или удобный способ связи"></textarea>
+            </label>
+            <label class="booking-field booking-field--trap" aria-hidden="true">
+              <span>Сайт</span>
+              <input type="text" name="website" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+          <div class="booking-form__footer">
+            <p>Нажимая кнопку, вы соглашаетесь на обработку данных для связи по заявке.</p>
+            <button class="button button--primary booking-form__submit" type="submit">
+              <span>Отправить заявку</span>
+            </button>
+          </div>
+          <p class="booking-form__status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </div>
+
+  </body>
+</html>

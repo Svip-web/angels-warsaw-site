@@ -248,7 +248,7 @@ check(() => {
   assert.ok(!bookingSource.includes('bookingSuccess()'), "The form must not send a second Lead");
   assert.ok(bookingSource.includes('if (bookingSubmit.disabled) return;'));
   assert.ok(bookingSource.includes('if (!String(payload.website || "").trim())'));
-  for (const page of ["index.html", "menu.html", "thank-you.html"]) {
+  for (const page of ["index.html", "menu.html", "new-year.html", "thank-you.html"]) {
     const html = readFileSync(new URL(`dist/${page}`, root), "utf8");
     assert.equal([...html.matchAll(/src="analytics\.js(?:\?[^\"]*)?"/g)].length, 1);
     assert.equal([...html.matchAll(/href="consent\.css(?:\?[^\"]*)?"/g)].length, 1);
